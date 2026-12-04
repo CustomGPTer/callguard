@@ -1,10 +1,11 @@
-**Fixes and polish.**
+**More accurate scam warnings.**
 
-- Silent on every phone: CallGuard now uses its own recorder by default, including on Samsung, because newer Samsung software tells the caller it is recording. Phones already set up are moved over.
-- Calls from saved contacts are no longer recorded at all, and the speaker is only turned on for calls being kept.
-- The home screen says if a call couldn't be recorded or came out silent, with what to try.
-- Long calls are written down in parts that carry on where they stopped, using less memory.
-- Evidence packs are cleared from the phone's temporary files after an hour, plus smaller fixes.
+- Scam warnings are now graded: a call is only flagged as a likely scam for a strong sign (such as "safe account", "read me the code" or "if the bank asks"), or for weaker signs of more than one kind. Ordinary calls that say "urgent" or "right now" are no longer flagged; those words are just marked lightly.
+- Many more scam phrases, including approving payments in a banking app, being told what to say to the bank, gift-card and crypto payments, upfront fees, and callers pretending to be family.
+- Calls are written down more accurately.
+- Call waiting: the recording always stops when the call ends, and keeps the first caller's number.
+- Calls that caller ID labels with a name (such as "Suspected spam" or a faked bank name) are no longer treated as saved contacts.
+- "Try again" on a call that couldn't be written down now works, plus smaller fixes.
 
 No internet permission. Android 10 or later. Only record your own calls, on a phone you use.
 
