@@ -6,4 +6,6 @@ Download and details: https://torusapps.com/callguard/
 
 Only record your own calls, on a phone you use. Recording is covered by UK law: see https://torusapps.com/callguard/terms/#law
 
-This repository holds release files only.
+This repository holds the release files. The source code is private.
+
+Developed by Jonathan Jackson.
