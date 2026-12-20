@@ -1,0 +1,7 @@
+<resources>
+    <string name="label_callguard">CallGuard</string>
+    <string name="label_notes">Notes</string>
+    <string name="label_tools">Tools</string>
+    <string name="guard_service_label">CallGuard call keeper</string>
+    <string name="guard_service_desc">Lets CallGuard keep a private copy of your phone calls on this phone, so you have proof if a scammer or fraudster rings you. It notices when a call starts and ends, and can press the speaker button for you so the caller\'s voice is caught clearly. It does not read your messages, type anything, or send anything anywhere. Every recording stays locked inside CallGuard on this phone.</string>
+</resources>

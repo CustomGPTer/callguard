@@ -1,0 +1,5 @@
+<resources>
+    <color name="bg">#F2F4F8</color>
+    <!-- The opening screen's deep green, from the app icon. -->
+    <color name="opening">#06260B</color>
+</resources>

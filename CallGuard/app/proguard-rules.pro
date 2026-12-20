@@ -1,0 +1,2 @@
+-renamesourcefileattribute SourceFile
+-dontwarn org.jetbrains.annotations.**
