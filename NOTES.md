@@ -1,9 +1,8 @@
-**New app icon.**
+CallGuard 1.0.4
 
-- CallGuard has a new icon: a metal shield with a green phone and tick.
-- The same shield now appears on the opening screen, the home screen and the set-up screens.
-- If you chose the Wave or Notes icon to disguise the app, nothing changes.
+New
+- CallGuard is now open source under the GNU GPL version 3. Anyone can read the code, check what it does and build it themselves: github.com/CustomGPTer/callguard
+- Settings > About has an "Open source (GPL-3.0)" row that opens the source code and licence, and a credit line.
+- Each release is now checked automatically against the published source, file for file.
 
-No internet permission. Android 10 or later. Only record your own calls, on a phone you use.
-
-More: https://torusapps.com/callguard/
+Nothing else has changed. Install over your current CallGuard to keep everything.
