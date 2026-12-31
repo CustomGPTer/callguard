@@ -21,12 +21,12 @@ object BackupFiles {
     fun writeTo(context: Context, out: OutputStream): String? {
         val store = app(context).store
         val s = store.settings.value
-        if (!s.hasBackupPassword) return "Set a backup password first."
+        if (!s.hasBackupPassword) return Str.t(R.string.set_a_backup_password_first)
         return runCatching {
             Backup.write(out, Backup.unb64(s.backupKey), Backup.unb64(s.backupSalt), Backup.ITERATIONS, s, store.calls.value, app(context).vault, System.currentTimeMillis())
             store.updateSettings { it.copy(backupLastAt = System.currentTimeMillis(), backupLastError = "") }
             null
-        }.getOrElse { "The backup couldn't be saved. Please try again." }
+        }.getOrElse { Str.t(R.string.the_backup_couldnt_be_saved_please) }
     }
 
     /** Daily automatic backup into the chosen folder, keeping the newest three. */
@@ -34,13 +34,13 @@ object BackupFiles {
     fun writeToFolder(context: Context): String? {
         val store = app(context).store
         val s = store.settings.value
-        if (!s.hasBackupPassword) return "Set a backup password first."
-        if (s.backupFolderUri.isEmpty()) return "Choose a folder first."
+        if (!s.hasBackupPassword) return Str.t(R.string.set_a_backup_password_first)
+        if (s.backupFolderUri.isEmpty()) return Str.t(R.string.choose_a_folder_first)
         return runCatching {
             val tree = Uri.parse(s.backupFolderUri)
             val r = context.contentResolver
             val parent = DocumentsContract.buildDocumentUriUsingTree(tree, DocumentsContract.getTreeDocumentId(tree))
-            val name = Backup.fileName(s.appTitle, LocalDate.now())
+            val name = Backup.fileName(s.fileTitle, LocalDate.now())
             children(context, tree).filter { it.first == name }.forEach { DocumentsContract.deleteDocument(r, it.second) }
             val doc = DocumentsContract.createDocument(r, parent, "application/octet-stream", name) ?: error("no file")
             val err = r.openOutputStream(doc, "wt")?.use { writeTo(context, it) } ?: "Couldn't write the file"
@@ -49,9 +49,9 @@ object BackupFiles {
             children(context, tree).filter { it.first in prune }.forEach { runCatching { DocumentsContract.deleteDocument(r, it.second) } }
             null
         }.getOrElse { e ->
-            val msg = if (e is SecurityException) "CallGuard can no longer reach that folder. Please choose it again." else "The automatic backup couldn't be saved. Please check the folder."
+            val msg = if (e is SecurityException) Shown.FOLDER_LOST else Shown.AUTO_FAILED
             store.updateSettings { it.copy(backupLastError = msg) }
-            msg
+            Shown.message(msg)
         }
     }
 
@@ -71,20 +71,21 @@ object BackupFiles {
         return try {
             val res = context.contentResolver.openInputStream(uri)?.use { inp ->
                 Backup.restore(inp, password, store.calls.value, app(context).vault, File(context.cacheDir, "restore"), { store.nextId() }) { store.addCall(it) }
-            } ?: return false to "Couldn't open that file."
+            } ?: return false to Str.t(R.string.couldnt_open_that_file)
             store.updateSettings { Backup.mergeSettings(it, res.settings) }
             uk.jj.callguard.speech.CallJobs.now(context)
             true to when {
-                res.added == 0 && res.skipped > 0 -> "Everything in that backup is already on this phone."
-                res.added == 0 -> "That backup had no calls in it."
-                else -> "${res.added} call${if (res.added == 1) "" else "s"} restored" + if (res.skipped > 0) " (${res.skipped} already here)." else "."
+                res.added == 0 && res.skipped > 0 -> Str.t(R.string.everything_in_that_backup_is_already)
+                res.added == 0 -> Str.t(R.string.that_backup_had_no_calls_in)
+                res.skipped > 0 -> Str.q(R.plurals.calls_restored_some_here, res.added, res.added, res.skipped)
+                else -> Str.q(R.plurals.calls_restored, res.added, res.added)
             }
         } catch (_: Backup.WrongPassword) {
-            false to "That password doesn't open this backup."
+            false to Str.t(R.string.that_password_doesnt_open_this_backup)
         } catch (_: Backup.NotABackup) {
-            false to "That isn't a CallGuard backup, or it's incomplete."
+            false to Str.t(R.string.that_isnt_a_callguard_backup_or)
         } catch (_: Throwable) {
-            false to "The backup couldn't be restored."
+            false to Str.t(R.string.the_backup_couldnt_be_restored)
         }
     }
 

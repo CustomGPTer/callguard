@@ -13,6 +13,7 @@ import android.text.StaticLayout
 import android.text.TextPaint
 import android.text.style.BackgroundColorSpan
 import android.text.style.StyleSpan
+import uk.jj.callguard.Str
 import uk.jj.callguard.data.CallRecord
 import uk.jj.callguard.data.Settings
 import uk.jj.callguard.data.Vault
@@ -29,6 +30,7 @@ import java.util.zip.ZipOutputStream
 /**
  * The evidence report (A4 PDF) and the evidence pack (a zip of the report, the original recording and
  * a fingerprints file). Made on the phone; only leaves it if the person shares it.
+ * Always in English, whatever language the app is shown in: it is for Report Fraud, the police and banks in the UK.
  */
 object Report {
 
@@ -49,7 +51,7 @@ object Report {
     }
 
     /** Lays the report out onto pages that [newPage] supplies (A4 at 72 dpi), calling [endPage] as each fills. */
-    fun draw(c: CallRecord, s: Settings, now: Long, newPage: (Int) -> android.graphics.Canvas, endPage: () -> Unit) {
+    fun draw(c: CallRecord, s: Settings, now: Long, newPage: (Int) -> android.graphics.Canvas, endPage: () -> Unit) = Str.inEnglish {
         val w = Writer(newPage, endPage)
         w.title("Call evidence report")
         w.small("Made ${Format.exact(now)}${if (s.reportName.isNotBlank()) " for ${s.reportName}" else ""} with CallGuard, an app that keeps a locked copy of calls on the phone of the person who received or made them.")
@@ -118,7 +120,7 @@ object Report {
     }
 
     /** Writes the evidence pack zip to [out]: report, original recording, fingerprints and a read-me. */
-    fun pack(c: CallRecord, s: Settings, now: Long, vault: Vault, out: OutputStream, pdf: ByteArray = pdf(c, s, now)) {
+    fun pack(c: CallRecord, s: Settings, now: Long, vault: Vault, out: OutputStream, pdf: ByteArray = pdf(c, s, now)) = Str.inEnglish {
         val pdfSha = Vault.hex(MessageDigest.getInstance("SHA-256").digest(pdf))
         val audioName = c.original.ifBlank { "recording.m4a" }
         ZipOutputStream(out).use { z ->

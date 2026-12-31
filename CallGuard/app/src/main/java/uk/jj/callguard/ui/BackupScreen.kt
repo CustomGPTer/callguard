@@ -3,6 +3,9 @@
 // Forks must keep the torusapps.com credit. See NOTICE.
 package uk.jj.callguard.ui
 
+import uk.jj.callguard.R
+import uk.jj.callguard.Shown
+import uk.jj.callguard.Str
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -51,46 +54,46 @@ fun BackupScreen(store: Store, platform: Platform, nav: Nav) {
     var restoreUri by remember { mutableStateOf<String?>(null) }
     var result by remember { mutableStateOf<String?>(null) }
     Column(Modifier.fillMaxSize()) {
-        TopBar("Backup", onBack = { nav.back() })
+        TopBar(Str.t(R.string.backup), onBack = { nav.back() })
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 18.dp)) {
-            Text("A backup holds every kept call, its recording, what was said and your notes, locked with a password. Keep it somewhere safe, like Google Drive or a memory card, so nothing is lost if this phone is.", style = Type.body, color = p.inkSoft)
-            SectionLabel("Backup password")
+            Text(Str.t(R.string.a_backup_holds_every_kept_call), style = Type.body, color = p.inkSoft)
+            SectionLabel(Str.t(R.string.backup_password))
             CalmCard(Modifier.fillMaxWidth()) {
-                Text(if (s.hasBackupPassword) "Password set" else "No password yet", style = Type.bodyMedium, color = if (s.hasBackupPassword) p.safe else p.warn)
+                Text(if (s.hasBackupPassword) Str.t(R.string.password_set) else Str.t(R.string.no_password_yet), style = Type.bodyMedium, color = if (s.hasBackupPassword) p.safe else p.warn)
                 Gap(4.dp)
-                Text("You'll need it to open a backup on a new phone. CallGuard doesn't keep the password itself, so write it down somewhere safe.", style = Type.small, color = p.inkSoft)
+                Text(Str.t(R.string.youll_need_it_to_open_a), style = Type.small, color = p.inkSoft)
                 Gap(12.dp)
-                SecondaryButton(if (s.hasBackupPassword) "Change password" else "Set a password", Modifier.fillMaxWidth().testTag("setpw"), icon = Icons.Outlined.Key) { setPw = true }
+                SecondaryButton(if (s.hasBackupPassword) Str.t(R.string.change_password) else Str.t(R.string.set_a_password), Modifier.fillMaxWidth().testTag("setpw"), icon = Icons.Outlined.Key) { setPw = true }
             }
-            SectionLabel("Back up now")
+            SectionLabel(Str.t(R.string.back_up_now))
             CalmCard(Modifier.fillMaxWidth()) {
-                Text("${calls.size} call${if (calls.size == 1) "" else "s"} to back up", style = Type.bodyMedium, color = p.ink)
-                Text(if (s.backupLastAt > 0) "Last backup ${Format.whenText(s.backupLastAt, platform.now())}" else "Never backed up", style = Type.small, color = p.inkSoft)
+                Text(Str.q(R.plurals.calls_to_back_up, calls.size, calls.size), style = Type.bodyMedium, color = p.ink)
+                Text(if (s.backupLastAt > 0) Str.f(R.string.last_backup, Format.whenText(s.backupLastAt, platform.now())) else Str.t(R.string.never_backed_up), style = Type.small, color = p.inkSoft)
                 Gap(12.dp)
-                PrimaryButton(if (busy == "now") "Backing up…" else "Back up now", Modifier.fillMaxWidth().testTag("backupNow"), icon = Icons.Outlined.Backup, enabled = s.hasBackupPassword, color = p.accent) {
-                    if (busy.isEmpty()) { busy = "now"; platform.backupNow(Backup.fileName(s.appTitle, LocalDate.now())) { e -> busy = ""; result = e ?: "Backup saved." } }
+                PrimaryButton(if (busy == "now") Str.t(R.string.backing_up) else Str.t(R.string.back_up_now), Modifier.fillMaxWidth().testTag("backupNow"), icon = Icons.Outlined.Backup, enabled = s.hasBackupPassword, color = p.accent) {
+                    if (busy.isEmpty()) { busy = "now"; platform.backupNow(Backup.fileName(s.fileTitle, LocalDate.now())) { e -> busy = ""; result = e ?: Str.t(R.string.backup_saved) } }
                 }
                 Gap(8.dp)
-                Text("You choose where it goes: this phone, a memory card, or Google Drive (pick Drive in the list on the left of the save screen).", style = Type.small, color = p.inkFaint)
+                Text(Str.t(R.string.you_choose_where_it_goes_this), style = Type.small, color = p.inkFaint)
             }
-            SectionLabel("Automatic backup")
+            SectionLabel(Str.t(R.string.automatic_backup))
             CalmCard(Modifier.fillMaxWidth(), padding = androidx.compose.foundation.layout.PaddingValues(vertical = 6.dp)) {
-                ListRow(Icons.Outlined.Schedule, "Back up every day", "When there's a new call, into the folder below. Keeps the newest three.",
-                    trailing = { CalmSwitch(s.backupAuto) { on -> if (on && (!s.hasBackupPassword || s.backupFolderUri.isEmpty())) platform.toast("Set a password and choose a folder first") else store.updateSettings { it.copy(backupAuto = on) } } })
+                ListRow(Icons.Outlined.Schedule, Str.t(R.string.back_up_every_day), Str.t(R.string.when_theres_a_new_call_into),
+                    trailing = { CalmSwitch(s.backupAuto) { on -> if (on && (!s.hasBackupPassword || s.backupFolderUri.isEmpty())) platform.toast(Str.t(R.string.set_a_password_and_choose_a)) else store.updateSettings { it.copy(backupAuto = on) } } })
                 Divider()
-                ListRow(Icons.Outlined.FolderOpen, "Folder", s.backupFolderName.ifBlank { "Choose a folder" }, onClick = {
-                    platform.pickFolder { uri, name -> if (uri != null) store.updateSettings { it.copy(backupFolderUri = uri, backupFolderName = name ?: "Chosen folder", backupLastError = "") } }
+                ListRow(Icons.Outlined.FolderOpen, Str.t(R.string.folder), Shown.folder(s.backupFolderName).ifBlank { Str.t(R.string.choose_a_folder) }, onClick = {
+                    platform.pickFolder { uri, name -> if (uri != null) store.updateSettings { it.copy(backupFolderUri = uri, backupFolderName = name ?: Shown.CHOSEN_FOLDER, backupLastError = "") } }
                 })
-                if (s.backupLastError.isNotBlank()) Text(s.backupLastError, style = Type.small, color = p.danger, modifier = Modifier.padding(horizontal = 20.dp, vertical = 8.dp))
-                if (s.backupAuto) TextButtonCalm(if (busy == "folder") "Backing up…" else "Back up to this folder now", color = p.accent, modifier = Modifier.padding(start = 6.dp)) {
-                    if (busy.isEmpty()) { busy = "folder"; platform.backupToFolderNow { e -> busy = ""; result = e ?: "Backup saved." } }
+                if (s.backupLastError.isNotBlank()) Text(Shown.message(s.backupLastError), style = Type.small, color = p.danger, modifier = Modifier.padding(horizontal = 20.dp, vertical = 8.dp))
+                if (s.backupAuto) TextButtonCalm(if (busy == "folder") Str.t(R.string.backing_up) else Str.t(R.string.back_up_to_this_folder_now), color = p.accent, modifier = Modifier.padding(start = 6.dp)) {
+                    if (busy.isEmpty()) { busy = "folder"; platform.backupToFolderNow { e -> busy = ""; result = e ?: Str.t(R.string.backup_saved) } }
                 }
             }
-            SectionLabel("Restore")
+            SectionLabel(Str.t(R.string.restore))
             CalmCard(Modifier.fillMaxWidth()) {
-                Text("Bring calls back from a backup, for example on a new phone. Calls already on this phone are left as they are; nothing is deleted.", style = Type.small, color = p.inkSoft)
+                Text(Str.t(R.string.bring_calls_back_from_a_backup), style = Type.small, color = p.inkSoft)
                 Gap(12.dp)
-                SecondaryButton("Restore from a backup", Modifier.fillMaxWidth(), icon = Icons.Outlined.Restore) { platform.pickBackup { u -> if (u != null) restoreUri = u } }
+                SecondaryButton(Str.t(R.string.restore_from_a_backup), Modifier.fillMaxWidth(), icon = Icons.Outlined.Restore) { platform.pickBackup { u -> if (u != null) restoreUri = u } }
             }
             Gap(24.dp)
             Spacer(Modifier.navigationBarsPadding())
@@ -105,24 +108,24 @@ fun BackupScreen(store: Store, platform: Platform, nav: Nav) {
             val key = Backup.deriveKey(pw, salt)
             store.updateSettings { it.copy(backupSalt = Backup.b64(salt), backupKey = Backup.b64(key)) }
         }.start()
-        platform.toast("Backup password set")
+        platform.toast(Str.t(R.string.backup_password_set))
     }
     restoreUri?.let { u ->
         var pw by remember { mutableStateOf("") }
         var working by remember { mutableStateOf(false) }
         AlertDialog(
             onDismissRequest = { if (!working) restoreUri = null }, containerColor = p.surface,
-            title = { Text("Backup password", style = Type.heading, color = p.ink) },
-            text = { Column { Text("The password that was set when this backup was made.", style = Type.small, color = p.inkSoft); Gap(10.dp); PwField("Password", pw) { pw = it } } },
-            confirmButton = { TextButtonCalm(if (working) "Restoring…" else "Restore", color = p.accent) {
+            title = { Text(Str.t(R.string.backup_password), style = Type.heading, color = p.ink) },
+            text = { Column { Text(Str.t(R.string.the_password_that_was_set_when), style = Type.small, color = p.inkSoft); Gap(10.dp); PwField(Str.t(R.string.password), pw) { pw = it } } },
+            confirmButton = { TextButtonCalm(if (working) Str.t(R.string.restoring) else Str.t(R.string.restore), color = p.accent) {
                 if (!working && pw.isNotEmpty()) { working = true; platform.restore(u, pw) { _, msg -> working = false; restoreUri = null; result = msg } }
             } },
-            dismissButton = { TextButtonCalm("Cancel", color = p.ink) { if (!working) restoreUri = null } },
+            dismissButton = { TextButtonCalm(Str.t(R.string.cancel), color = p.ink) { if (!working) restoreUri = null } },
         )
     }
     result?.let { r ->
         AlertDialog(onDismissRequest = { result = null }, containerColor = p.surface,
-            text = { Text(r, style = Type.body, color = p.ink) }, confirmButton = { TextButtonCalm("OK", color = p.ink) { result = null } })
+            text = { Text(r, style = Type.body, color = p.ink) }, confirmButton = { TextButtonCalm(Str.t(R.string.ok), color = p.ink) { result = null } })
     }
 }
 
@@ -134,17 +137,17 @@ private fun PasswordDialog(onCancel: () -> Unit, onSet: (String) -> Unit) {
     val ok = a.length >= Backup.MIN_PASSWORD && a == b
     AlertDialog(
         onDismissRequest = onCancel, containerColor = p.surface,
-        title = { Text("Backup password", style = Type.heading, color = p.ink) },
+        title = { Text(Str.t(R.string.backup_password), style = Type.heading, color = p.ink) },
         text = {
             Column {
-                Text("At least ${Backup.MIN_PASSWORD} letters or numbers. Write it down: without it a backup can't be opened, not even by the developer.", style = Type.small, color = p.inkSoft)
-                Gap(10.dp); PwField("Password", a) { a = it }
-                Gap(8.dp); PwField("Type it again", b) { b = it }
-                if (b.isNotEmpty() && a != b) { Gap(6.dp); Text("These don't match yet.", style = Type.small, color = p.danger) }
+                Text(Str.f(R.string.at_least_letters_or_numbers_write, Backup.MIN_PASSWORD), style = Type.small, color = p.inkSoft)
+                Gap(10.dp); PwField(Str.t(R.string.password), a) { a = it }
+                Gap(8.dp); PwField(Str.t(R.string.type_it_again), b) { b = it }
+                if (b.isNotEmpty() && a != b) { Gap(6.dp); Text(Str.t(R.string.these_dont_match_yet), style = Type.small, color = p.danger) }
             }
         },
-        confirmButton = { TextButtonCalm("Save", color = if (ok) p.accent else p.inkFaint) { if (ok) onSet(a) } },
-        dismissButton = { TextButtonCalm("Cancel", color = p.ink, onClick = onCancel) },
+        confirmButton = { TextButtonCalm(Str.t(R.string.save), color = if (ok) p.accent else p.inkFaint) { if (ok) onSet(a) } },
+        dismissButton = { TextButtonCalm(Str.t(R.string.cancel), color = p.ink, onClick = onCancel) },
     )
 }
 

@@ -3,6 +3,7 @@
 // Forks must keep the torusapps.com credit. See NOTICE.
 package uk.jj.callguard.capture
 
+import uk.jj.callguard.Str
 import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
@@ -98,13 +99,19 @@ object CallCapture {
     /** A silent, minimum-importance channel: no sound, no vibration, no pop-up, and on most phones no status-bar icon. */
     fun channel(context: Context) {
         val nm = context.getSystemService(NotificationManager::class.java) ?: return
-        if (nm.getNotificationChannel(CHANNEL_QUIET) == null) {
-            nm.createNotificationChannel(NotificationChannel(CHANNEL_QUIET, "During calls", NotificationManager.IMPORTANCE_MIN).apply {
-                description = "A quiet notice while a call is being kept. Makes no sound."
+        val name = Str.t(R.string.during_calls)
+        if (nm.getNotificationChannel(CHANNEL_QUIET)?.name?.toString() != name) {
+            nm.createNotificationChannel(NotificationChannel(CHANNEL_QUIET, name, NotificationManager.IMPORTANCE_MIN).apply {
+                description = Str.t(R.string.a_quiet_notice_while_a_call)
                 setSound(null, null); enableVibration(false); setShowBadge(false)
                 lockscreenVisibility = Notification.VISIBILITY_SECRET
             })
         }
+    }
+
+    /** After the language changes: gives a channel that is already there its new name. */
+    fun renameChannel(context: Context) {
+        if (context.getSystemService(NotificationManager::class.java)?.getNotificationChannel(CHANNEL_QUIET) != null) channel(context)
     }
 
     fun notice(context: Context, text: String, action: Pair<String, PendingIntent>? = null): Notification {
@@ -146,7 +153,7 @@ class RecordService : Service() {
 
     /** Android can refuse a microphone service started in the background; recording then carries on through the call keeper alone. */
     private fun goForeground(): Boolean = runCatching {
-        val n = CallCapture.notice(this, "Keeping a copy of this call")
+        val n = CallCapture.notice(this, Str.t(R.string.keeping_a_copy_of_this_call))
         if (Build.VERSION.SDK_INT >= 30) startForeground(CallCapture.NOTICE_ID, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE)
         else startForeground(CallCapture.NOTICE_ID, n)
         true

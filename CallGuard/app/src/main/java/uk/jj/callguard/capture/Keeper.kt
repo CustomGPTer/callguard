@@ -3,6 +3,7 @@
 // Forks must keep the torusapps.com credit. See NOTICE.
 package uk.jj.callguard.capture
 
+import uk.jj.callguard.Shown
 import android.Manifest
 import android.content.ContentUris
 import android.content.Context
@@ -49,14 +50,14 @@ object Keeper {
             val store = app(context).store
             // The phone's own recorder already brought this call in (both recorders on): its copy is the clearer one.
             if (store.calls.value.any { it.source == Source.PHONE && sameCall(it.time, live.started, it.number, num) }) return null
-            if (live.silent) problem(context, "The last call was recorded as silence. The phone may be blocking the microphone during calls, or its microphone access may be switched off in the quick settings.")
+            if (live.silent) problem(context, Shown.SILENCE)
             else if (s.captureProblem.isNotBlank()) store.updateSettings { it.copy(captureProblem = "") }
             val put = f.inputStream().use { app(context).vault.put(it) }
             val rec = CallRecord(
                 id = store.nextId(), time = live.started, durationMs = match?.durationMs?.takeIf { it > 0 } ?: length,
                 number = num, name = match?.name ?: contact.orEmpty(), known = known, direction = match?.direction ?: Direction.UNKNOWN,
                 source = Source.BUILTIN, file = put.file, sha256 = put.sha256, size = put.size, original = f.name,
-                mime = "audio/mp4", addedAt = System.currentTimeMillis(), capture = live.capture + if (live.silent) " (silent)" else "",
+                mime = "audio/mp4", addedAt = System.currentTimeMillis(), capture = live.capture + if (live.silent) Shown.SILENT else "",
             )
             store.addCall(rec)
             uk.jj.callguard.speech.CallJobs.now(context)
@@ -166,7 +167,7 @@ object Keeper {
                 known = known, direction = match?.direction ?: Direction.UNKNOWN,
                 source = if (f.fromFolder) Source.FOLDER else Source.PHONE, file = put.file, sha256 = put.sha256, size = put.size,
                 original = f.name, mime = f.mime, addedAt = System.currentTimeMillis(),
-                capture = if (f.fromFolder) "From ${s.folderName.ifBlank { "chosen folder" }}" else phoneRecorderName(),
+                capture = if (f.fromFolder) Shown.FROM + s.folderName.ifBlank { "chosen folder" } else phoneRecorderName(),
             )
             store.addCall(rec, f.key)
             // With both recorders on, CallGuard's own copy of the same call is dropped for the phone's clearer one,
@@ -196,7 +197,7 @@ object Keeper {
 
     fun isSamsung() = Build.MANUFACTURER.equals("samsung", ignoreCase = true)
 
-    fun phoneRecorderName() = if (isSamsung()) "Samsung call recorder" else "Phone's call recorder"
+    fun phoneRecorderName() = if (isSamsung()) Shown.SAMSUNG else Shown.PHONE
 
     /** Removes the recording and its record. */
     fun delete(context: Context, rec: CallRecord) {

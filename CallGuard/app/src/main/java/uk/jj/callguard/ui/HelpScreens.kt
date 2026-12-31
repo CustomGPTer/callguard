@@ -3,6 +3,8 @@
 // Forks must keep the torusapps.com credit. See NOTICE.
 package uk.jj.callguard.ui
 
+import uk.jj.callguard.R
+import uk.jj.callguard.Str
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -38,11 +40,11 @@ import uk.jj.callguard.logic.Help
 fun HelpScreen(platform: Platform, nav: Nav, showBar: Boolean) {
     val p = LocalPalette.current
     Column(Modifier.fillMaxSize()) {
-        if (showBar) TopBar("Get help", onBack = { nav.back() })
+        if (showBar) TopBar(Str.t(R.string.get_help), onBack = { nav.back() })
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 18.dp)) {
-            if (!showBar) Text("Get help", style = Type.display.copy(fontSize = Type.display.fontSize * 0.9f), color = p.ink, modifier = Modifier.statusBarsPadding().padding(top = 8.dp, bottom = 6.dp))
-            Text("If a call worried you, you've done nothing wrong. Scammers are very convincing. Here's what to do.", style = Type.body, color = p.inkSoft)
-            SectionLabel("Straight after the call")
+            if (!showBar) Text(Str.t(R.string.get_help), style = Type.display.copy(fontSize = Type.display.fontSize * 0.9f), color = p.ink, modifier = Modifier.statusBarsPadding().padding(top = 8.dp, bottom = 6.dp))
+            Text(Str.t(R.string.if_a_call_worried_you_youve), style = Type.body, color = p.inkSoft)
+            SectionLabel(Str.t(R.string.straight_after_the_call))
             CalmCard(Modifier.fillMaxWidth()) {
                 Help.afterCall.forEachIndexed { i, step ->
                     Row(Modifier.padding(bottom = if (i == Help.afterCall.lastIndex) 0.dp else 14.dp)) {
@@ -54,7 +56,7 @@ fun HelpScreen(platform: Platform, nav: Nav, showBar: Boolean) {
                     }
                 }
             }
-            SectionLabel("Who to call")
+            SectionLabel(Str.t(R.string.who_to_call))
             Help.all.forEach { line ->
                 CalmCard(Modifier.fillMaxWidth().padding(bottom = 10.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
@@ -64,18 +66,18 @@ fun HelpScreen(platform: Platform, nav: Nav, showBar: Boolean) {
                         }
                         if (line.number != "7726") Box(Modifier.size(56.dp).clip(CircleShape).background(p.accent), contentAlignment = Alignment.Center) {
                             androidx.compose.material3.IconButton(onClick = { platform.dial(line.number) }) {
-                                Icon(Icons.Outlined.Call, "Call ${line.name}", tint = if (p.dark) p.onInk else p.onInk, modifier = Modifier.size(28.dp))
+                                Icon(Icons.Outlined.Call, Str.f(R.string.call, line.name), tint = if (p.dark) p.onInk else p.onInk, modifier = Modifier.size(28.dp))
                             }
                         }
                     }
                     Gap(8.dp)
                     Text(line.what, style = Type.small, color = p.inkSoft)
-                    if (line.web.isNotBlank()) { Gap(6.dp); TextButtonCalm("Open website", color = p.accent) { platform.openUrl(line.web) } }
+                    if (line.web.isNotBlank()) { Gap(6.dp); TextButtonCalm(Str.t(R.string.open_website), color = p.accent) { platform.openUrl(line.web) } }
                 }
             }
             Gap(8.dp)
-            ListRow(Icons.Outlined.Lightbulb, "Signs of a scam call", "What scammers say and do", onClick = { nav.go(Route.Signs) })
-            ListRow(Icons.Outlined.Balance, "Recording calls: your rights", "The general position in the UK", onClick = { nav.go(Route.Rights) })
+            ListRow(Icons.Outlined.Lightbulb, Str.t(R.string.signs_of_a_scam_call), Str.t(R.string.what_scammers_say_and_do), onClick = { nav.go(Route.Signs) })
+            ListRow(Icons.Outlined.Balance, Str.t(R.string.recording_calls_your_rights), Str.t(R.string.the_general_position_in_the_uk), onClick = { nav.go(Route.Rights) })
             Gap(20.dp)
             Spacer(Modifier.navigationBarsPadding())
         }
@@ -83,10 +85,10 @@ fun HelpScreen(platform: Platform, nav: Nav, showBar: Boolean) {
 }
 
 @Composable
-fun SignsScreen(nav: Nav) = BulletScreen("Signs of a scam", "Any one of these is a reason to hang up.", Help.signs, nav)
+fun SignsScreen(nav: Nav) = BulletScreen(Str.t(R.string.signs_of_a_scam), Str.t(R.string.any_one_of_these_is_a), Help.signs, nav)
 
 @Composable
-fun RightsScreen(nav: Nav) = BulletScreen("Your rights", "Recording your own calls in the UK.", Help.rights, nav)
+fun RightsScreen(nav: Nav) = BulletScreen(Str.t(R.string.your_rights), Str.t(R.string.recording_your_own_calls_in_the), Help.rights, nav)
 
 @Composable
 private fun BulletScreen(title: String, intro: String, lines: List<String>, nav: Nav) {

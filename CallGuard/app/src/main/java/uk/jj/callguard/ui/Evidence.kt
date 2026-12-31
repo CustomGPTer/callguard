@@ -3,6 +3,8 @@
 // Forks must keep the torusapps.com credit. See NOTICE.
 package uk.jj.callguard.ui
 
+import uk.jj.callguard.R
+import uk.jj.callguard.Str
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -80,20 +82,20 @@ fun WarningCard(c: CallRecord, s: Settings) {
     val hits = remember(c.transcript, s.myWords) { Flags.find(c.transcript, s.myWords) }
     if (Flags.level(hits) != Flags.Level.SCAM) return
     val summary = Flags.summary(hits)
-    SectionLabel("Warning signs heard")
+    SectionLabel(Str.t(R.string.warning_signs_heard))
     CalmCard(Modifier.fillMaxWidth().testTag("warnings"), border = p.danger.copy(alpha = 0.6f), color = p.danger.copy(alpha = 0.06f).compositeOnSurface(p.surface)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             IconBubble(Icons.Outlined.WarningAmber, 46.dp, tint = p.danger, bg = p.danger.copy(alpha = 0.12f))
             Spacer(Modifier.width(14.dp))
             Column(Modifier.weight(1f)) {
-                Text(if (summary.size == 1) "1 sign of a scam" else "${summary.size} signs of a scam", style = Type.heading, color = p.ink)
-                Text("Things scammers say were heard in this call.", style = Type.small, color = p.inkSoft)
+                Text(Str.q(R.plurals.signs_of_a_scam_count, summary.size, summary.size), style = Type.heading, color = p.ink)
+                Text(Str.t(R.string.things_scammers_say_were_heard_in), style = Type.small, color = p.inkSoft)
             }
         }
         summary.forEach { (g, phrases) ->
             Gap(14.dp)
             Text(g.title, style = Type.bodyMedium, color = p.danger)
-            Text("Heard: " + phrases.joinToString(", ") { "\"$it\"" }, style = Type.small.copy(fontWeight = FontWeight.Medium), color = p.ink)
+            Text(Str.f(R.string.heard, phrases.joinToString(", ") { "\"$it\"" }), style = Type.small.copy(fontWeight = FontWeight.Medium), color = p.ink)
             Text(g.why, style = Type.small, color = p.inkSoft)
         }
     }
@@ -104,11 +106,11 @@ fun WarningCard(c: CallRecord, s: Settings) {
 fun TranscriptCard(c: CallRecord, s: Settings, platform: Platform, onSeek: (Long) -> Unit) {
     val p = LocalPalette.current
     val now by Transcriber.now.collectAsState()
-    SectionLabel("What was said")
+    SectionLabel(Str.t(R.string.what_was_said))
     CalmCard(Modifier.fillMaxWidth().testTag("transcript")) {
         when {
             !s.writeDown && c.words != Words.DONE -> {
-                Text("Writing down calls is switched off in Settings.", style = Type.body, color = p.inkSoft)
+                Text(Str.t(R.string.writing_down_calls_is_switched_off), style = Type.body, color = p.inkSoft)
             }
             c.words == Words.WAITING || c.words == Words.WORKING -> {
                 val going = now.first == c.id
@@ -116,30 +118,30 @@ fun TranscriptCard(c: CallRecord, s: Settings, platform: Platform, onSeek: (Long
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Icon(Icons.Outlined.Notes, null, tint = p.accent, modifier = Modifier.size(24.dp))
                     Spacer(Modifier.width(10.dp))
-                    Text(if (going) "Writing down what was said…" else "Waiting to be written down", style = Type.bodyMedium, color = p.ink)
+                    Text(if (going) Str.t(R.string.writing_down_what_was_said) else Str.t(R.string.waiting_to_be_written_down), style = Type.bodyMedium, color = p.ink)
                 }
                 Gap(12.dp)
                 if (going) LinearProgressIndicator(progress = { frac }, modifier = Modifier.fillMaxWidth().height(8.dp).clip(CircleShape), color = p.accent, trackColor = p.inset, drawStopIndicator = {})
                 else LinearProgressIndicator(modifier = Modifier.fillMaxWidth().height(8.dp).clip(CircleShape), color = p.accent, trackColor = p.inset)
                 Gap(10.dp)
-                Text("This happens on your phone and can take a minute or two. You can leave CallGuard; it carries on.", style = Type.small, color = p.inkFaint)
+                Text(Str.t(R.string.this_happens_on_your_phone_and), style = Type.small, color = p.inkFaint)
             }
             c.words == Words.FAILED -> {
-                Text("CallGuard couldn't write this call down. The recording is safe.", style = Type.body, color = p.inkSoft)
+                Text(Str.t(R.string.callguard_couldnt_write_this_call_down), style = Type.body, color = p.inkSoft)
                 Gap(10.dp)
-                SecondaryButton("Try again", Modifier.fillMaxWidth(), icon = Icons.Outlined.Refresh) { platform.writeDownAgain(c) }
+                SecondaryButton(Str.t(R.string.try_again), Modifier.fillMaxWidth(), icon = Icons.Outlined.Refresh) { platform.writeDownAgain(c) }
             }
-            c.transcript.isEmpty() -> Text("No speech was found in this recording.", style = Type.body, color = p.inkSoft)
+            c.transcript.isEmpty() -> Text(Str.t(R.string.no_speech_was_found_in_this), style = Type.body, color = p.inkSoft)
             else -> {
                 val all = remember(c.transcript, s.myWords) { Flags.find(c.transcript, s.myWords) }
                 val sure = Flags.level(all) == Flags.Level.SCAM
                 val hits = remember(all) { all.groupBy { it.lineIndex } }
                 // A likely scam is marked in red; otherwise the words are only marked lightly, as worth a look.
                 val mark = if (sure) p.danger else p.warn
-                Text("Written down on your phone. It may contain mistakes; the recording is the true record. Tap a line to hear it.", style = Type.small, color = p.inkFaint)
+                Text(Str.t(R.string.written_down_on_your_phone_it), style = Type.small, color = p.inkFaint)
                 if (!sure && all.isNotEmpty()) {
                     Gap(6.dp)
-                    Text("A few words scammers also use are marked. On their own they're usually nothing to worry about.", style = Type.small, color = p.inkSoft, modifier = Modifier.testTag("check-words"))
+                    Text(Str.t(R.string.a_few_words_scammers_also_use), style = Type.small, color = p.inkSoft, modifier = Modifier.testTag("check-words"))
                 }
                 Gap(10.dp)
                 c.transcript.forEachIndexed { i, line ->
@@ -170,72 +172,72 @@ fun ActSection(c: CallRecord, s: Settings, platform: Platform, nav: Nav) {
     var making by remember { mutableStateOf(false) }
     var pack by remember { mutableStateOf<java.io.File?>(null) }
     var askHelp by remember { mutableStateOf(false) }
-    SectionLabel("Get help with this call")
+    SectionLabel(Str.t(R.string.get_help_with_this_call))
     CalmCard(Modifier.fillMaxWidth()) {
-        Text("Evidence pack", style = Type.heading, color = p.ink)
+        Text(Str.t(R.string.evidence_pack), style = Type.heading, color = p.ink)
         Gap(4.dp)
-        Text("A report of the call, what was said and its fingerprint, together with the original recording. Ready for Report Fraud, the police or your bank.", style = Type.small, color = p.inkSoft)
+        Text(Str.t(R.string.a_report_of_the_call_what), style = Type.small, color = p.inkSoft)
         Gap(14.dp)
-        PrimaryButton(if (making) "Making it…" else "Make evidence pack", Modifier.fillMaxWidth().testTag("pack"), icon = Icons.Outlined.Inventory2, color = p.accent) {
-            if (!making) { making = true; platform.makePack(c) { f -> making = false; if (f == null) platform.toast("Couldn't make the pack") else pack = f } }
+        PrimaryButton(if (making) Str.t(R.string.making_it) else Str.t(R.string.make_evidence_pack), Modifier.fillMaxWidth().testTag("pack"), icon = Icons.Outlined.Inventory2, color = p.accent) {
+            if (!making) { making = true; platform.makePack(c) { f -> making = false; if (f == null) platform.toast(Str.t(R.string.couldnt_make_the_pack)) else pack = f } }
         }
     }
     Gap(10.dp)
     CalmCard(Modifier.fillMaxWidth(), padding = androidx.compose.foundation.layout.PaddingValues(vertical = 6.dp)) {
-        ListRow(Icons.Outlined.Sms, "Ask someone I trust to ring me", if (s.trusted.isEmpty()) "Add people you trust first" else s.trusted.joinToString { it.name }, onClick = {
+        ListRow(Icons.Outlined.Sms, Str.t(R.string.ask_someone_i_trust_to_ring), if (s.trusted.isEmpty()) Str.t(R.string.add_people_you_trust_first) else s.trusted.joinToString { it.name }, onClick = {
             if (s.trusted.isEmpty()) nav.go(Route.Trusted) else askHelp = true
         })
         Divider()
-        ListRow(Icons.Outlined.Call, "Report it to Report Fraud", "0300 123 2040, or online", onClick = { platform.dial(Help.reportFraud.number) })
+        ListRow(Icons.Outlined.Call, Str.t(R.string.report_it_to_report_fraud), Str.t(R.string.t_0300_123_2040_or_online), onClick = { platform.dial(Help.reportFraud.number) })
         Divider()
-        ListRow(Icons.Outlined.Language, "Report Fraud website", "reportfraud.police.uk", onClick = { platform.openUrl(Help.reportFraud.web) })
+        ListRow(Icons.Outlined.Language, Str.t(R.string.report_fraud_website), "reportfraud.police.uk", onClick = { platform.openUrl(Help.reportFraud.web) })
         if (c.number.isNotBlank()) {
             Divider()
-            ListRow(Icons.Outlined.Block, "Block this number", "Copies it and opens your blocked numbers", onClick = { platform.blockNumber(c.number) })
+            ListRow(Icons.Outlined.Block, Str.t(R.string.block_this_number), Str.t(R.string.copies_it_and_opens_your_blocked), onClick = { platform.blockNumber(c.number) })
         }
     }
     pack?.let { f ->
         AlertDialog(
             onDismissRequest = { pack = null }, containerColor = p.surface,
-            title = { Text("Evidence pack ready", style = Type.heading, color = p.ink) },
+            title = { Text(Str.t(R.string.evidence_pack_ready), style = Type.heading, color = p.ink) },
             text = {
                 Column {
-                    Text("Who would you like to send it to?", style = Type.body, color = p.inkSoft)
+                    Text(Str.t(R.string.who_would_you_like_to_send), style = Type.body, color = p.inkSoft)
                     Gap(12.dp)
                     s.trusted.forEach { t ->
-                        ListRow(Icons.Outlined.Person, t.name, if (t.email.isNotBlank()) "By email" else "Choose how to send", onClick = {
-                            platform.sendFile(f, t, "Call evidence", "Hi ${t.name.substringBefore(' ')}, this is the recording and report of a call I think was a scam. Can you help me with it?"); pack = null
+                        ListRow(Icons.Outlined.Person, t.name, if (t.email.isNotBlank()) Str.t(R.string.by_email) else Str.t(R.string.choose_how_to_send), onClick = {
+                            platform.sendFile(f, t, Str.t(R.string.call_evidence), Str.f(R.string.hi_this_is_the_recording_and, t.name.substringBefore(' '))); pack = null
                         })
                     }
-                    ListRow(Icons.Outlined.Send, "Send another way", "Email, WhatsApp and more", onClick = {
-                        platform.sendFile(f, null, "Call evidence", "Recording and report of a call I believe was a scam, made with CallGuard."); pack = null
+                    ListRow(Icons.Outlined.Send, Str.t(R.string.send_another_way), Str.t(R.string.email_whatsapp_and_more), onClick = {
+                        platform.sendFile(f, null, Str.t(R.string.call_evidence), Str.t(R.string.recording_and_report_of_a_call)); pack = null
                     })
-                    ListRow(Icons.Outlined.SaveAlt, "Save to my phone", "Choose a folder", onClick = {
-                        platform.saveFile(f, "application/zip") { ok -> platform.toast(if (ok) "Saved" else "Not saved") }; pack = null
+                    ListRow(Icons.Outlined.SaveAlt, Str.t(R.string.save_to_my_phone), Str.t(R.string.choose_a_folder), onClick = {
+                        platform.saveFile(f, "application/zip") { ok -> platform.toast(if (ok) Str.t(R.string.saved) else Str.t(R.string.not_saved_2)) }; pack = null
                     })
                 }
             },
-            confirmButton = { TextButtonCalm("Close", color = p.ink) { pack = null } },
+            confirmButton = { TextButtonCalm(Str.t(R.string.close), color = p.ink) { pack = null } },
         )
     }
     if (askHelp) AlertDialog(
         onDismissRequest = { askHelp = false }, containerColor = p.surface,
-        title = { Text("Ask for a call", style = Type.heading, color = p.ink) },
+        title = { Text(Str.t(R.string.ask_for_a_call), style = Type.heading, color = p.ink) },
         text = {
             Column {
-                Text("Opens your messages with a text ready to send. Nothing is sent until you press send.", style = Type.body, color = p.inkSoft)
+                Text(Str.t(R.string.opens_your_messages_with_a_text), style = Type.body, color = p.inkSoft)
                 Gap(10.dp)
                 s.trusted.filter { it.phone.isNotBlank() }.forEach { t ->
                     ListRow(Icons.Outlined.Person, t.name, Format.number(t.phone), onClick = {
-                        val from = if (c.number.isBlank()) "a hidden number" else Format.number(c.number)
-                        platform.text(t.phone, "Hi ${t.name.substringBefore(' ')}, I've just had a call from $from that I think was a scam. CallGuard has kept a recording. Could you give me a ring when you can?")
+                        val from = if (c.number.isBlank()) Str.t(R.string.a_hidden_number) else Format.number(c.number)
+                        platform.text(t.phone, Str.f(R.string.hi_ive_just_had_a_call, t.name.substringBefore(' '), from))
                         askHelp = false
                     })
                 }
-                if (s.trusted.none { it.phone.isNotBlank() }) Text("None of your trusted people has a mobile number saved.", style = Type.small, color = p.inkFaint)
+                if (s.trusted.none { it.phone.isNotBlank() }) Text(Str.t(R.string.none_of_your_trusted_people_has), style = Type.small, color = p.inkFaint)
             }
         },
-        confirmButton = { TextButtonCalm("Close", color = p.ink) { askHelp = false } },
+        confirmButton = { TextButtonCalm(Str.t(R.string.close), color = p.ink) { askHelp = false } },
     )
 }
 
@@ -251,10 +253,10 @@ fun TrustedScreen(store: Store, platform: Platform, nav: Nav) {
     var me by remember(s.reportName) { mutableStateOf(s.reportName) }
     fun open(i: Int) { editing = i; val t = s.trusted.getOrNull(i); name = t?.name.orEmpty(); phone = t?.phone.orEmpty(); email = t?.email.orEmpty() }
     Column(Modifier.fillMaxSize().imePadding()) {
-        TopBar("People I trust", onBack = { nav.back() })
+        TopBar(Str.t(R.string.people_i_trust), onBack = { nav.back() })
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 18.dp)) {
-            Text("Up to three people, such as a son, daughter, friend or carer. CallGuard never contacts them by itself: it only gets a message or evidence pack ready for you to send.", style = Type.body, color = p.inkSoft)
-            SectionLabel("Your trusted people (${s.trusted.size} of 3)")
+            Text(Str.t(R.string.up_to_three_people_such_as), style = Type.body, color = p.inkSoft)
+            SectionLabel(Str.f(R.string.your_trusted_people_of_3, s.trusted.size))
             s.trusted.forEachIndexed { i, t ->
                 CalmCard(Modifier.fillMaxWidth().padding(bottom = 10.dp), onClick = { open(i) }) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
@@ -262,20 +264,20 @@ fun TrustedScreen(store: Store, platform: Platform, nav: Nav) {
                         Spacer(Modifier.width(14.dp))
                         Column(Modifier.weight(1f)) {
                             Text(t.name, style = Type.bodyMedium, color = p.ink)
-                            Text(listOf(t.phone.takeIf { it.isNotBlank() }?.let { Format.number(it) }, t.email.ifBlank { null }).filterNotNull().joinToString(" · ").ifBlank { "No number or email" }, style = Type.small, color = p.inkSoft)
+                            Text(listOf(t.phone.takeIf { it.isNotBlank() }?.let { Format.number(it) }, t.email.ifBlank { null }).filterNotNull().joinToString(" · ").ifBlank { Str.t(R.string.no_number_or_email) }, style = Type.small, color = p.inkSoft)
                         }
                     }
                 }
             }
             if (s.trusted.size < 3) {
                 Gap(4.dp)
-                SecondaryButton("Add someone", Modifier.fillMaxWidth().testTag("addTrusted"), icon = Icons.Outlined.Add) { open(-1) }
+                SecondaryButton(Str.t(R.string.add_someone), Modifier.fillMaxWidth().testTag("addTrusted"), icon = Icons.Outlined.Add) { open(-1) }
             }
-            SectionLabel("Your name on reports")
+            SectionLabel(Str.t(R.string.your_name_on_reports))
             OutlinedTextField(
                 value = me, onValueChange = { me = it; store.updateSettings { st -> st.copy(reportName = it.take(60)) } },
                 modifier = Modifier.fillMaxWidth(), singleLine = true, textStyle = Type.body.copy(color = p.ink), shape = RoundedCornerShape(18.dp),
-                placeholder = { Text("Optional, for example Margaret Jones", style = Type.body, color = p.inkFaint) },
+                placeholder = { Text(Str.t(R.string.optional_for_example_margaret_jones), style = Type.body, color = p.inkFaint) },
                 colors = fieldColours(),
             )
             Gap(24.dp)
@@ -285,23 +287,23 @@ fun TrustedScreen(store: Store, platform: Platform, nav: Nav) {
     editing?.let { i ->
         AlertDialog(
             onDismissRequest = { editing = null }, containerColor = p.surface,
-            title = { Text(if (i < 0) "Add someone" else "Edit", style = Type.heading, color = p.ink) },
+            title = { Text(if (i < 0) Str.t(R.string.add_someone) else Str.t(R.string.edit), style = Type.heading, color = p.ink) },
             text = {
                 Column {
-                    SecondaryButton("Choose from my contacts", Modifier.fillMaxWidth(), icon = Icons.Outlined.Contacts) {
+                    SecondaryButton(Str.t(R.string.choose_from_my_contacts), Modifier.fillMaxWidth(), icon = Icons.Outlined.Contacts) {
                         platform.pickContact { n, ph -> if (n != null) name = n; if (ph != null) phone = ph }
                     }
                     Gap(12.dp)
-                    Field("Name", name) { name = it }
+                    Field(Str.t(R.string.name), name) { name = it }
                     Gap(8.dp)
-                    Field("Mobile number", phone, KeyboardType.Phone) { phone = it }
+                    Field(Str.t(R.string.mobile_number), phone, KeyboardType.Phone) { phone = it }
                     Gap(8.dp)
-                    Field("Email (optional)", email, KeyboardType.Email) { email = it }
-                    if (i >= 0) { Gap(8.dp); TextButtonCalm("Remove", color = p.danger) { store.updateSettings { st -> st.copy(trusted = st.trusted.filterIndexed { k, _ -> k != i }) }; editing = null } }
+                    Field(Str.t(R.string.email_optional), email, KeyboardType.Email) { email = it }
+                    if (i >= 0) { Gap(8.dp); TextButtonCalm(Str.t(R.string.remove), color = p.danger) { store.updateSettings { st -> st.copy(trusted = st.trusted.filterIndexed { k, _ -> k != i }) }; editing = null } }
                 }
             },
             confirmButton = {
-                TextButtonCalm("Save", color = p.accent) {
+                TextButtonCalm(Str.t(R.string.save), color = p.accent) {
                     if (name.isNotBlank()) {
                         val t = Trusted(name.trim(), phone.trim(), email.trim())
                         store.updateSettings { st -> st.copy(trusted = if (i < 0) (st.trusted + t).take(3) else st.trusted.mapIndexed { k, o -> if (k == i) t else o }) }
@@ -309,7 +311,7 @@ fun TrustedScreen(store: Store, platform: Platform, nav: Nav) {
                     editing = null
                 }
             },
-            dismissButton = { TextButtonCalm("Cancel", color = p.ink) { editing = null } },
+            dismissButton = { TextButtonCalm(Str.t(R.string.cancel), color = p.ink) { editing = null } },
         )
     }
 }
@@ -336,32 +338,32 @@ fun WordsScreen(store: Store, nav: Nav) {
     val s by store.settings.collectAsState()
     var word by remember { mutableStateOf("") }
     Column(Modifier.fillMaxSize().imePadding()) {
-        TopBar("Warning words", onBack = { nav.back() })
+        TopBar(Str.t(R.string.warning_words), onBack = { nav.back() })
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 18.dp)) {
-            Text("When a call is written down, CallGuard highlights things scammers say. A call is only flagged as a likely scam for a strong sign, or for weaker signs of more than one kind. Add your own words, such as your bank's name or a word a scammer used on you before; they always count as a strong sign.", style = Type.body, color = p.inkSoft)
-            SectionLabel("Your own words")
+            Text(Str.t(R.string.when_a_call_is_written_down), style = Type.body, color = p.inkSoft)
+            SectionLabel(Str.t(R.string.your_own_words))
             Row(verticalAlignment = Alignment.CenterVertically) {
                 OutlinedTextField(word, { word = it }, Modifier.weight(1f).testTag("word"), singleLine = true, textStyle = Type.body.copy(color = p.ink), shape = RoundedCornerShape(18.dp),
-                    placeholder = { Text("Add a word or phrase", style = Type.body, color = p.inkFaint) }, colors = fieldColours())
+                    placeholder = { Text(Str.t(R.string.add_a_word_or_phrase), style = Type.body, color = p.inkFaint) }, colors = fieldColours())
                 Spacer(Modifier.width(10.dp))
                 Box(Modifier.size(56.dp).clip(CircleShape).background(p.accent).clickable {
                     val w = word.trim().lowercase()
                     if (w.length >= 2 && w !in s.myWords) store.updateSettings { it.copy(myWords = it.myWords + w) }
                     word = ""
-                }, contentAlignment = Alignment.Center) { Icon(Icons.Outlined.Add, "Add", tint = if (p.dark) p.onInk else p.onInk) }
+                }, contentAlignment = Alignment.Center) { Icon(Icons.Outlined.Add, Str.t(R.string.add), tint = if (p.dark) p.onInk else p.onInk) }
             }
             Gap(10.dp)
-            if (s.myWords.isEmpty()) Text("None yet.", style = Type.small, color = p.inkFaint)
+            if (s.myWords.isEmpty()) Text(Str.t(R.string.none_yet), style = Type.small, color = p.inkFaint)
             ChipFlow {
                 s.myWords.forEach { w ->
                     Row(Modifier.clip(CircleShape).background(p.accentSoft).clickable { store.updateSettings { it.copy(myWords = it.myWords - w) } }.padding(start = 14.dp, end = 8.dp, top = 8.dp, bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                         Text(w, style = Type.smallMedium, color = p.accent)
                         Spacer(Modifier.width(4.dp))
-                        Icon(Icons.Outlined.Close, "Remove $w", tint = p.accent, modifier = Modifier.size(16.dp))
+                        Icon(Icons.Outlined.Close, Str.f(R.string.remove_2, w), tint = p.accent, modifier = Modifier.size(16.dp))
                     }
                 }
             }
-            SectionLabel("Built in")
+            SectionLabel(Str.t(R.string.built_in))
             Flags.groups.forEach { g ->
                 CalmCard(Modifier.fillMaxWidth().padding(bottom = 10.dp)) {
                     Text(g.title, style = Type.bodyMedium, color = p.ink)
@@ -370,11 +372,11 @@ fun WordsScreen(store: Store, nav: Nav) {
                     Gap(6.dp)
                     if (g.strong.isNotEmpty()) {
                         Gap(6.dp)
-                        Text("Strong signs", style = Type.smallMedium, color = p.danger)
+                        Text(Str.t(R.string.strong_signs), style = Type.smallMedium, color = p.danger)
                         Text(g.strong.joinToString(" · "), style = Type.small, color = p.inkSoft)
                     }
                     Gap(6.dp)
-                    Text(if (g.strong.isEmpty()) "Signs when heard with others" else "Weaker signs (only flagged with others)", style = Type.smallMedium, color = p.inkSoft)
+                    Text(if (g.strong.isEmpty()) Str.t(R.string.signs_when_heard_with_others) else Str.t(R.string.weaker_signs_only_flagged_with_others), style = Type.smallMedium, color = p.inkSoft)
                     Text(g.weak.joinToString(" · "), style = Type.small, color = p.inkFaint)
                 }
             }

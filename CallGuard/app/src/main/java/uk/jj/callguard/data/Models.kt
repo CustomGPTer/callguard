@@ -3,29 +3,44 @@
 // Forks must keep the torusapps.com credit. See NOTICE.
 package uk.jj.callguard.data
 
+import uk.jj.callguard.R
+import uk.jj.callguard.Str
 import org.json.JSONArray
 import org.json.JSONObject
 
 enum class ThemeMode { SYSTEM, LIGHT, DARK }
 
 /** Which calls CallGuard keeps a copy of. */
-enum class RecordRule(val title: String, val help: String) {
-    UNKNOWN("Numbers not in my contacts", "Calls from or to anyone who isn't saved in your contacts, including hidden numbers. Calls with family and friends are never kept. Scammers can fake a number you've saved, such as your bank's, so choose Every call if that worries you."),
-    ALL("Every call", "Every call you make or take is kept. Useful if a scammer might ring pretending to be someone you know."),
-    MANUAL("Only when I ask", "Nothing is kept unless you tap \"Keep this call\" in the small notice that CallGuard shows during a call (pull down from the top of the screen)."),
+enum class RecordRule(private val titleId: Int, private val helpId: Int) {
+    UNKNOWN(R.string.rule_unknown, R.string.rule_unknown_help),
+    ALL(R.string.rule_all, R.string.rule_all_help),
+    MANUAL(R.string.rule_manual, R.string.rule_manual_help);
+
+    val title: String get() = Str.t(titleId)
+    val help: String get() = Str.t(helpId)
 }
 
 /** Where a recording came from. */
-enum class Source(val label: String) {
-    PHONE("Phone's own call recorder"),
-    BUILTIN("CallGuard recorder"),
-    FOLDER("Recordings folder"),
+enum class Source(private val labelId: Int) {
+    PHONE(R.string.phones_own_call_recorder),
+    BUILTIN(R.string.callguard_recorder),
+    FOLDER(R.string.recordings_folder);
+
+    val label: String get() = Str.t(labelId)
 }
 
-enum class Direction(val label: String) { IN("Incoming call"), OUT("Outgoing call"), UNKNOWN("Call") }
+enum class Direction(private val labelId: Int) {
+    IN(R.string.incoming_call), OUT(R.string.outgoing_call), UNKNOWN(R.string.direction_call);
+
+    val label: String get() = Str.t(labelId)
+}
 
 /** How big the writing is everywhere in the app. */
-enum class TextSize(val title: String, val scale: Float) { LARGE("Large", 1.0f), LARGER("Larger", 1.15f), LARGEST("Largest", 1.3f) }
+enum class TextSize(private val titleId: Int, val scale: Float) {
+    LARGE(R.string.size_large, 1.0f), LARGER(R.string.size_larger, 1.15f), LARGEST(R.string.size_largest, 1.3f);
+
+    val title: String get() = Str.t(titleId)
+}
 
 data class Settings(
     val onboarded: Boolean = false,
@@ -75,7 +90,10 @@ data class Settings(
     val schema: Int = 2,
 ) {
     val hasBackupPassword: Boolean get() = backupKey.isNotEmpty()
-    val appTitle: String get() = when (launcherName) { "notes" -> "Notes"; "tools" -> "Tools"; else -> "CallGuard" }
+    /** The name shown at the top of the app: the one on the home screen. */
+    val appTitle: String get() = uk.jj.callguard.LauncherSwitcher.label(launcherName)
+    /** The same name for backup files, always in English so older backups are still recognised. */
+    val fileTitle: String get() = when (launcherName) { "notes" -> "Notes"; "tools" -> "Tools"; else -> "CallGuard" }
     val hasPin: Boolean get() = pinHash.isNotEmpty()
 
     fun toJson() = JSONObject().apply {

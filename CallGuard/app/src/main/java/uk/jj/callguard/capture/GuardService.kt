@@ -3,6 +3,9 @@
 // Forks must keep the torusapps.com credit. See NOTICE.
 package uk.jj.callguard.capture
 
+import uk.jj.callguard.R
+import uk.jj.callguard.Shown
+import uk.jj.callguard.Str
 import android.Manifest
 import android.accessibilityservice.AccessibilityService
 import android.app.NotificationManager
@@ -134,11 +137,11 @@ class GuardService : AccessibilityService() {
             // can't be checked against contacts until it ends, so it is recorded without changing how you hear it.
             val speaker = s.autoSpeaker && (s.rule == RecordRule.ALL || incoming)
             if (CallCapture.start(this, speaker)) { if (speaker) pressSpeaker() }
-            else Keeper.problem(this, "The microphone couldn't be opened for the last call. Another app may have been using it, or the phone's microphone access is switched off.")
+            else Keeper.problem(this, Shown.MIC_BUSY)
         } else if (s.rule == RecordRule.MANUAL) {
             getSystemService(NotificationManager::class.java)?.notify(
                 CallCapture.NOTICE_ID + 1,
-                CallCapture.notice(this, "Tap to keep a copy of this call", "Keep this call" to RecordService.keepIntent(this)),
+                CallCapture.notice(this, Str.t(R.string.tap_to_keep_a_copy_of), Str.t(R.string.keep_this_call) to RecordService.keepIntent(this)),
             )
         }
     }

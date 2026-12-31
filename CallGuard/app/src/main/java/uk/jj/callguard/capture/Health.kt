@@ -3,6 +3,9 @@
 // Forks must keep the torusapps.com credit. See NOTICE.
 package uk.jj.callguard.capture
 
+import uk.jj.callguard.R
+import uk.jj.callguard.Shown
+import uk.jj.callguard.Str
 import android.Manifest
 import android.os.Build
 import uk.jj.callguard.data.Settings
@@ -30,23 +33,23 @@ data class Health(
     fun missing(s: Settings) = needed(s).filter { it !in granted && (it != Manifest.permission.POST_NOTIFICATIONS || (s.useBuiltIn && s.rule == uk.jj.callguard.data.RecordRule.MANUAL)) }
 
     fun problems(s: Settings): List<Problem> = buildList {
-        if (!s.useBuiltIn && !s.usePhoneRecorder) add(Problem("Recording is switched off", "Neither recorder is on, so no calls are being kept.", Fix.PHONE_RECORDER))
-        if (missing(s).isNotEmpty()) add(Problem("CallGuard needs your permission", "Some things CallGuard needs are switched off: ${missing(s).joinToString { friendly(it) }}.", Fix.PERMISSIONS))
-        if (s.useBuiltIn && !keeperOn) add(Problem("The call keeper is off", "Turn on \"CallGuard call keeper\" in your phone's Accessibility settings so calls can be recorded.", Fix.KEEPER))
-        if (s.useBuiltIn && s.captureProblem.isNotBlank()) add(Problem("The last call wasn't recorded properly", s.captureProblem, Fix.CAPTURE))
-        if (s.usePhoneRecorder && !s.useBuiltIn && !s.phoneRecorderConfirmed) add(Problem("Phone's call recording not confirmed", "Switch on automatic call recording in your Phone app, then tick that it's done.", Fix.PHONE_RECORDER))
+        if (!s.useBuiltIn && !s.usePhoneRecorder) add(Problem(Str.t(R.string.recording_is_switched_off), Str.t(R.string.neither_recorder_is_on_so_no), Fix.PHONE_RECORDER))
+        if (missing(s).isNotEmpty()) add(Problem(Str.t(R.string.callguard_needs_your_permission), Str.f(R.string.some_things_callguard_needs_are_switched, missing(s).joinToString { friendly(it) }), Fix.PERMISSIONS))
+        if (s.useBuiltIn && !keeperOn) add(Problem(Str.t(R.string.the_call_keeper_is_off), Str.f(R.string.turn_on_in_your_phones_accessibility, Str.phone(R.string.guard_service_label)), Fix.KEEPER))
+        if (s.useBuiltIn && s.captureProblem.isNotBlank()) add(Problem(Str.t(R.string.the_last_call_wasnt_recorded_properly), Shown.message(s.captureProblem), Fix.CAPTURE))
+        if (s.usePhoneRecorder && !s.useBuiltIn && !s.phoneRecorderConfirmed) add(Problem(Str.t(R.string.phones_call_recording_not_confirmed), Str.t(R.string.switch_on_automatic_call_recording_in), Fix.PHONE_RECORDER))
     }
 
     fun ok(s: Settings) = problems(s).isEmpty()
 
     companion object {
         fun friendly(p: String) = when (p) {
-            Manifest.permission.RECORD_AUDIO -> "microphone"
-            Manifest.permission.READ_PHONE_STATE -> "phone"
-            Manifest.permission.READ_CALL_LOG -> "call history"
-            Manifest.permission.READ_CONTACTS -> "contacts"
-            Manifest.permission.READ_MEDIA_AUDIO, Manifest.permission.READ_EXTERNAL_STORAGE -> "music and audio"
-            Manifest.permission.POST_NOTIFICATIONS -> "notifications"
+            Manifest.permission.RECORD_AUDIO -> Str.t(R.string.perm_microphone)
+            Manifest.permission.READ_PHONE_STATE -> Str.t(R.string.perm_phone)
+            Manifest.permission.READ_CALL_LOG -> Str.t(R.string.perm_call_history)
+            Manifest.permission.READ_CONTACTS -> Str.t(R.string.perm_contacts)
+            Manifest.permission.READ_MEDIA_AUDIO, Manifest.permission.READ_EXTERNAL_STORAGE -> Str.t(R.string.perm_music_and_audio)
+            Manifest.permission.POST_NOTIFICATIONS -> Str.t(R.string.perm_notifications)
             else -> p.substringAfterLast('.').lowercase()
         }
     }

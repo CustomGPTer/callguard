@@ -65,6 +65,7 @@ CallGuard silently keeps a locked copy of calls from scammers and fraudsters, fo
 - **Simple layout:** One calm screen with big buttons and three writing sizes. Tabs and extra options are there if you want them.
 - **Light or dark:** Follows your phone, or choose.
 - **Backups:** Password-locked backups of every call, saved anywhere you like, including Google Drive, with an optional automatic daily copy.
+- **Eleven languages:** English, French, Spanish, German, Italian, Portuguese (Brazil), Russian, Turkish, Hindi, Indonesian and Simplified Chinese. It follows your phone, or pick one in Settings.
 
 > **Please read before you download:** Recording calls is covered by UK law. Only record your own calls. [What the law says](https://torusapps.com/law/#callguard).
 

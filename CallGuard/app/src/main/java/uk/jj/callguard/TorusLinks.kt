@@ -9,5 +9,5 @@ object TorusLinks {
     const val PAGE = "https://torusapps.com/callguard/"
     const val PRIVACY = "https://torusapps.com/callguard/privacy/"
     const val EMAIL = "hello@torusapps.com"
-    const val DEVELOPER = "Developed by Jonathan Jackson"
+    val DEVELOPER: String get() = Str.t(R.string.developed_by)
 }

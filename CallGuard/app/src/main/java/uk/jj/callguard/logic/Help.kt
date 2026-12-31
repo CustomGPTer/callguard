@@ -3,46 +3,49 @@
 // Forks must keep the torusapps.com credit. See NOTICE.
 package uk.jj.callguard.logic
 
+import uk.jj.callguard.R
+import uk.jj.callguard.Str
+
 /** UK help numbers and plain-English guidance. Checked December 2026. */
 object Help {
 
     data class Line(val name: String, val number: String, val what: String, val web: String = "")
 
-    val bank = Line("Your bank (159)", "159", "Stop Scams UK's number. It connects you to most UK banks' own fraud teams, so you know you're speaking to the real bank.", "https://www.stopscamsuk.org.uk/159")
-    val reportFraud = Line("Report Fraud", "03001232040", "The police's national fraud reporting service for England, Wales and Northern Ireland (it replaced Action Fraud). You'll get a crime reference number.", "https://www.reportfraud.police.uk")
-    val scotland = Line("Police Scotland", "101", "If you live in Scotland, report fraud to Police Scotland on 101.")
-    val emergency = Line("Police emergency", "999", "If you're in danger, someone is at your door, or money is being taken right now.")
-    val texts = Line("Scam texts", "7726", "Forward a scam text to 7726 (spells SPAM). It's free and helps your network block the sender.")
+    val bank get() = Line(Str.t(R.string.your_bank_159), "159", Str.t(R.string.stop_scams_uks_number_it_connects), "https://www.stopscamsuk.org.uk/159")
+    val reportFraud get() = Line(Str.t(R.string.report_fraud), "03001232040", Str.t(R.string.the_polices_national_fraud_reporting_service), "https://www.reportfraud.police.uk")
+    val scotland get() = Line(Str.t(R.string.police_scotland), "101", Str.t(R.string.if_you_live_in_scotland_report))
+    val emergency get() = Line(Str.t(R.string.police_emergency), "999", Str.t(R.string.if_youre_in_danger_someone_is))
+    val texts get() = Line(Str.t(R.string.scam_texts), "7726", Str.t(R.string.forward_a_scam_text_to_7726))
 
-    val all = listOf(bank, reportFraud, scotland, emergency, texts)
+    val all get() = listOf(bank, reportFraud, scotland, emergency, texts)
 
     /** What to do straight after a scam call, in order. */
-    val afterCall = listOf(
-        "Hang up. You don't have to be polite to a scammer.",
-        "Don't call back on any number they gave you.",
-        "Wait five minutes, or use a different phone, before you ring anyone. Scammers can keep a landline open and pretend to be the next person you call.",
-        "Call 159 to reach your own bank if they asked about money, cards, or your bank details.",
-        "Report it to Report Fraud on 0300 123 2040 (Police Scotland on 101 in Scotland).",
-        "Keep this recording. CallGuard has locked it and fingerprinted it so you can show it hasn't been changed.",
-        "Tell someone you trust. Scammers often say \"don't tell anyone\" for a reason.",
+    val afterCall get() = listOf(
+        Str.t(R.string.hang_up_you_dont_have_to),
+        Str.t(R.string.dont_call_back_on_any_number),
+        Str.t(R.string.wait_five_minutes_or_use_a),
+        Str.t(R.string.call_159_to_reach_your_own),
+        Str.t(R.string.report_it_to_report_fraud_on),
+        Str.t(R.string.keep_this_recording_callguard_has_locked),
+        Str.t(R.string.tell_someone_you_trust_scammers_often),
     )
 
     /** Warning signs worth knowing. Used here and, in a later version, to highlight words in transcripts. */
-    val signs = listOf(
-        "They say they're from your bank, the police, HMRC, or a delivery company, and ask you to move money \"to keep it safe\".",
-        "They rush you, or say something terrible will happen if you don't act now.",
-        "They ask for a PIN, a full password, or a code sent to your phone. A real bank never asks for these.",
-        "They want paying by gift cards, vouchers, cryptocurrency or a bank transfer to a new account.",
-        "They tell you not to tell your family or the bank.",
-        "They ask you to install an app so they can \"help\" with your computer or phone.",
+    val signs get() = listOf(
+        Str.t(R.string.they_say_theyre_from_your_bank),
+        Str.t(R.string.they_rush_you_or_say_something),
+        Str.t(R.string.they_ask_for_a_pin_a),
+        Str.t(R.string.they_want_paying_by_gift_cards),
+        Str.t(R.string.they_tell_you_not_to_tell),
+        Str.t(R.string.they_ask_you_to_install_an),
     )
 
     /** General position on recording your own calls in the UK. Not legal advice. */
-    val rights = listOf(
-        "In the UK you can record your own phone calls for your own use. You don't have to tell the other person.",
-        "You can give the recording to the police, Report Fraud, your bank, or a solicitor as evidence of a scam.",
-        "Sharing it more widely, such as posting it online, is different. Data protection rules can apply, so don't post recordings publicly.",
-        "CallGuard only records calls on this phone, made or taken by the person who uses it. It isn't for recording anyone else's phone.",
-        "This is general information, not legal advice. If you're unsure, ask Citizens Advice or a solicitor.",
+    val rights get() = listOf(
+        Str.t(R.string.in_the_uk_you_can_record),
+        Str.t(R.string.you_can_give_the_recording_to),
+        Str.t(R.string.sharing_it_more_widely_such_as),
+        Str.t(R.string.callguard_only_records_calls_on_this),
+        Str.t(R.string.this_is_general_information_not_legal),
     )
 }

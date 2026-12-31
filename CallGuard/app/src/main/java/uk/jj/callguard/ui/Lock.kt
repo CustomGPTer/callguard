@@ -3,6 +3,8 @@
 // Forks must keep the torusapps.com credit. See NOTICE.
 package uk.jj.callguard.ui
 
+import uk.jj.callguard.R
+import uk.jj.callguard.Str
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.background
@@ -67,7 +69,7 @@ fun PinPad(onDigit: (String) -> Unit, onBack: () -> Unit, extra: (@Composable ()
                         contentAlignment = Alignment.Center,
                     ) {
                         when (k) {
-                            "<" -> Icon(Icons.AutoMirrored.Outlined.Backspace, "Delete", tint = p.ink)
+                            "<" -> Icon(Icons.AutoMirrored.Outlined.Backspace, Str.t(R.string.delete), tint = p.ink)
                             "x" -> extra?.invoke()
                             else -> Text(k, style = Type.title, color = p.ink)
                         }
@@ -93,16 +95,14 @@ fun LockScreen(settings: Settings, platform: Platform, onUnlock: () -> Unit) {
     var forgot by remember { mutableStateOf(false) }
     if (forgot) androidx.compose.material3.AlertDialog(
         onDismissRequest = { forgot = false }, containerColor = p.surface,
-        title = { Text("Forgotten your PIN?", style = Type.heading, color = p.ink) },
+        title = { Text(Str.t(R.string.forgotten_your_pin), style = Type.heading, color = p.ink) },
         text = {
             Text(
-                "To keep your recordings private, there's no way round the PIN, not even for the developer. " +
-                    "If you can't remember it, you can clear this app's storage in your phone's Settings, under Apps. That deletes everything in it, " +
-                    "and you can start again.",
+                Str.t(R.string.to_keep_your_recordings_private_theres),
                 style = Type.body, color = p.inkSoft,
             )
         },
-        confirmButton = { TextButtonCalm("OK", color = p.ink) { forgot = false } },
+        confirmButton = { TextButtonCalm(Str.t(R.string.ok), color = p.ink) { forgot = false } },
     )
     Column(Modifier.fillMaxSize().statusBarsPadding().padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
         LauncherIconPreview(settings.launcherIcon, 64.dp)
@@ -110,7 +110,7 @@ fun LockScreen(settings: Settings, platform: Platform, onUnlock: () -> Unit) {
         Text(settings.appTitle, style = Type.title, color = p.ink)
         Gap(6.dp)
         Text(
-            if (waiting) "Too many tries. Try again in ${((waitUntil - now) / 1000) + 1}s." else "Enter your PIN",
+            if (waiting) Str.f(R.string.too_many_tries_try_again_in, ((waitUntil - now) / 1000) + 1) else Str.t(R.string.enter_your_pin),
             style = Type.body, color = if (waiting) p.danger else p.inkSoft, textAlign = TextAlign.Center,
         )
         Gap(24.dp)
@@ -133,11 +133,11 @@ fun LockScreen(settings: Settings, platform: Platform, onUnlock: () -> Unit) {
             onBack = { entry = entry.dropLast(1) },
             extra = if (settings.lockBiometric && platform.canUseBiometric()) ({
                 Box(Modifier.size(72.dp).clip(CircleShape).clickable { platform.askBiometric(onUnlock) }, contentAlignment = Alignment.Center) {
-                    Icon(Icons.Outlined.Fingerprint, "Use fingerprint", tint = p.ink)
+                    Icon(Icons.Outlined.Fingerprint, Str.t(R.string.use_fingerprint), tint = p.ink)
                 }
             }) else null,
         )
         Gap(12.dp)
-        TextButtonCalm("Forgotten your PIN?", color = p.inkSoft) { forgot = true }
+        TextButtonCalm(Str.t(R.string.forgotten_your_pin), color = p.inkSoft) { forgot = true }
     }
 }

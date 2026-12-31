@@ -3,6 +3,8 @@
 // Forks must keep the torusapps.com credit. See NOTICE.
 package uk.jj.callguard.ui
 
+import uk.jj.callguard.R
+import uk.jj.callguard.Str
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
@@ -73,9 +75,9 @@ fun loop(ms: Int): Float {
 }
 
 fun ruleLine(s: Settings) = when (s.rule) {
-    RecordRule.UNKNOWN -> "Calls with numbers not in your contacts are being kept."
-    RecordRule.ALL -> "Every call is being kept."
-    RecordRule.MANUAL -> "Calls are kept when you choose to record them."
+    RecordRule.UNKNOWN -> Str.t(R.string.calls_with_numbers_not_in_your)
+    RecordRule.ALL -> Str.t(R.string.every_call_is_being_kept)
+    RecordRule.MANUAL -> Str.t(R.string.calls_are_kept_when_you_choose)
 }
 
 /** The big status card at the top of the home screen. */
@@ -107,20 +109,20 @@ fun StatusHero(s: Settings, health: Health, showFix: Boolean = true, onFix: () -
                 }
                 Spacer(Modifier.width(16.dp))
                 Column(Modifier.weight(1f)) {
-                    Text(if (ok) "You're protected" else "Needs a quick fix", style = Type.title, color = Color.White)
-                    Text(if (ok) ruleLine(s) else problems.first().title + ".", style = Type.body, color = Color.White.copy(alpha = 0.85f))
+                    Text(if (ok) Str.t(R.string.youre_protected) else Str.t(R.string.needs_a_quick_fix), style = Type.title, color = Color.White)
+                    Text(if (ok) ruleLine(s) else Str.f(R.string.full_stop, problems.first().title), style = Type.body, color = Color.White.copy(alpha = 0.85f))
                 }
             }
             if (ok) {
                 Gap(14.dp)
                 androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    HeroChip(Icons.Outlined.Lock, "Locked")
-                    HeroChip(Icons.Outlined.CloudOff, "Never sent")
-                    HeroChip(Icons.Outlined.Fingerprint, "Proof kept")
+                    HeroChip(Icons.Outlined.Lock, Str.t(R.string.locked))
+                    HeroChip(Icons.Outlined.CloudOff, Str.t(R.string.never_sent))
+                    HeroChip(Icons.Outlined.Fingerprint, Str.t(R.string.proof_kept))
                 }
             } else if (showFix) {
                 Gap(16.dp)
-                PrimaryButton("Fix it now", Modifier.fillMaxWidth().testTag("fix"), color = Color.White, textColor = Color(0xFF4E2D0A), onClick = onFix)
+                PrimaryButton(Str.t(R.string.fix_it_now), Modifier.fillMaxWidth().testTag("fix"), color = Color.White, textColor = Color(0xFF4E2D0A), onClick = onFix)
             }
         }
     }
@@ -157,10 +159,10 @@ fun CallRow(c: CallRecord, now: Long, myWords: List<String> = emptyList(), onCli
                 if (c.scam || c.evidence || !c.heard || warn > 0) {
                     Gap(6.dp)
                     androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                        if (c.scam) Pill("Scam", p.danger)
-                        if (warn > 0 && !c.scam) Pill(if (warn == 1) "1 warning sign" else "$warn warning signs", p.danger)
-                        if (c.evidence) Pill("Evidence", p.gold)
-                        if (!c.heard && !c.scam) Pill("New", p.accent)
+                        if (c.scam) Pill(Str.t(R.string.scam), p.danger)
+                        if (warn > 0 && !c.scam) Pill(Str.q(R.plurals.warning_signs, warn, warn), p.danger)
+                        if (c.evidence) Pill(Str.t(R.string.evidence_mark), p.gold)
+                        if (!c.heard && !c.scam) Pill(Str.t(R.string.t_new), p.accent)
                     }
                 }
             }
@@ -175,13 +177,13 @@ fun EmptyCalls(s: Settings) {
         Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
             BrandShield(Modifier.size(80.dp))
             Gap(14.dp)
-            Text("No calls kept yet", style = Type.heading, color = p.ink)
+            Text(Str.t(R.string.no_calls_kept_yet), style = Type.heading, color = p.ink)
             Gap(6.dp)
             Text(
                 when (s.rule) {
-                    RecordRule.UNKNOWN -> "When a number that isn't in your contacts rings, CallGuard quietly keeps a copy here. The caller won't hear anything different."
-                    RecordRule.ALL -> "Your next call will appear here. The caller won't hear anything different."
-                    RecordRule.MANUAL -> "During a call, pull down from the top of the screen and tap \"Keep this call\". The call will appear here."
+                    RecordRule.UNKNOWN -> Str.t(R.string.when_a_number_that_isnt_in)
+                    RecordRule.ALL -> Str.t(R.string.your_next_call_will_appear_here)
+                    RecordRule.MANUAL -> Str.t(R.string.during_a_call_pull_down_from)
                 },
                 style = Type.body, color = p.inkSoft, textAlign = androidx.compose.ui.text.style.TextAlign.Center,
             )
@@ -201,7 +203,7 @@ fun SimpleHome(store: Store, platform: Platform, nav: Nav, health: Health) {
             Row(Modifier.fillMaxWidth().statusBarsPadding().padding(top = 8.dp, bottom = 10.dp), verticalAlignment = Alignment.CenterVertically) {
                 Text(s.appTitle, style = Type.display.copy(fontSize = Type.display.fontSize * 0.9f), color = p.ink, modifier = Modifier.weight(1f))
                 IconButton(onClick = { nav.go(Route.Settings) }, modifier = Modifier.size(56.dp).testTag("settings")) {
-                    Icon(Icons.Outlined.Settings, "Settings", tint = p.ink, modifier = Modifier.size(30.dp))
+                    Icon(Icons.Outlined.Settings, Str.t(R.string.settings), tint = p.ink, modifier = Modifier.size(30.dp))
                 }
             }
         }
@@ -210,12 +212,12 @@ fun SimpleHome(store: Store, platform: Platform, nav: Nav, health: Health) {
             Gap(14.dp)
             ScamHelpCard(platform, nav)
         }
-        item { SectionLabel(if (calls.isEmpty()) "Kept calls" else "Kept calls (${calls.size})") }
+        item { SectionLabel(if (calls.isEmpty()) Str.t(R.string.kept_calls) else Str.f(R.string.kept_calls_2, calls.size)) }
         if (calls.isEmpty()) item { EmptyCalls(s) }
         items(calls, key = { it.id }) { c -> CallRow(c, now, s.myWords) { nav.go(Route.Detail(c.id)) } }
         item {
             Gap(10.dp)
-            Text("Everything stays locked on this phone. Nothing is ever sent anywhere unless you choose to share it.",
+            Text(Str.t(R.string.everything_stays_locked_on_this_phone),
                 style = Type.small, color = p.inkFaint, modifier = Modifier.padding(horizontal = 6.dp))
             Spacer(Modifier.navigationBarsPadding())
         }
@@ -231,14 +233,14 @@ fun ScamHelpCard(platform: Platform, nav: Nav) {
             IconBubble(Icons.Outlined.Shield, 44.dp, tint = p.danger, bg = p.danger.copy(alpha = 0.12f))
             Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f)) {
-                Text("Had a worrying call?", style = Type.heading, color = p.ink)
-                Text("Hang up. Then get help.", style = Type.small, color = p.inkSoft)
+                Text(Str.t(R.string.had_a_worrying_call), style = Type.heading, color = p.ink)
+                Text(Str.t(R.string.hang_up_then_get_help), style = Type.small, color = p.inkSoft)
             }
         }
         Gap(14.dp)
-        PrimaryButton("What to do now", Modifier.fillMaxWidth().testTag("help"), color = p.danger) { nav.go(Route.Help) }
+        PrimaryButton(Str.t(R.string.what_to_do_now), Modifier.fillMaxWidth().testTag("help"), color = p.danger) { nav.go(Route.Help) }
         Gap(10.dp)
-        SecondaryButton("Call my bank on 159", Modifier.fillMaxWidth(), icon = Icons.Outlined.Call) { platform.dial("159") }
+        SecondaryButton(Str.t(R.string.call_my_bank_on_159), Modifier.fillMaxWidth(), icon = Icons.Outlined.Call) { platform.dial("159") }
     }
 }
 
@@ -275,27 +277,27 @@ fun EvidenceTab(store: Store, platform: Platform, nav: Nav) {
     val now = platform.now()
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(start = 18.dp, end = 18.dp, bottom = 24.dp)) {
         item {
-            Text("Evidence", style = Type.display.copy(fontSize = Type.display.fontSize * 0.9f), color = p.ink,
+            Text(Str.t(R.string.evidence), style = Type.display.copy(fontSize = Type.display.fontSize * 0.9f), color = p.ink,
                 modifier = Modifier.statusBarsPadding().padding(top = 8.dp, bottom = 6.dp))
-            Text("Calls marked as a scam or evidence, and calls where warning signs were heard.", style = Type.body, color = p.inkSoft)
+            Text(Str.t(R.string.calls_marked_as_a_scam_or), style = Type.body, color = p.inkSoft)
         }
-        item { SectionLabel("Calls to look at (${marked.size})") }
+        item { SectionLabel(Str.f(R.string.calls_to_look_at, marked.size)) }
         if (marked.isEmpty()) item {
             CalmCard(Modifier.fillMaxWidth()) {
-                Text("Nothing marked yet", style = Type.heading, color = p.ink)
+                Text(Str.t(R.string.nothing_marked_yet), style = Type.heading, color = p.ink)
                 Gap(6.dp)
-                Text("Open a call and tap \"This was a scam\" or \"Keep as evidence\". Marked calls are kept safe from accidental deletion.", style = Type.body, color = p.inkSoft)
+                Text(Str.t(R.string.open_a_call_and_tap_this), style = Type.body, color = p.inkSoft)
             }
         }
         items(marked, key = { it.id }) { c -> CallRow(c, now, s.myWords) { nav.go(Route.Detail(c.id)) } }
         item {
-            SectionLabel("How your evidence is protected")
+            SectionLabel(Str.t(R.string.how_your_evidence_is_protected))
             CalmCard(Modifier.fillMaxWidth()) {
-                ProtectLine(Icons.Outlined.Lock, "Locked on this phone", "Every recording is encrypted with a key held in your phone's secure hardware. Other apps can't open it.")
+                ProtectLine(Icons.Outlined.Lock, Str.t(R.string.locked_on_this_phone), Str.t(R.string.every_recording_is_encrypted_with_a))
                 Gap(14.dp)
-                ProtectLine(Icons.Outlined.Fingerprint, "Fingerprinted", "CallGuard takes a SHA-256 fingerprint the moment a call is kept. You can re-check it any time to show the recording hasn't been changed.")
+                ProtectLine(Icons.Outlined.Fingerprint, Str.t(R.string.fingerprinted), Str.t(R.string.callguard_takes_a_sha_256_fingerprint))
                 Gap(14.dp)
-                ProtectLine(Icons.Outlined.CloudOff, "Never sent anywhere", "CallGuard has no internet access. Nothing leaves the phone unless you choose to share it.")
+                ProtectLine(Icons.Outlined.CloudOff, Str.t(R.string.never_sent_anywhere), Str.t(R.string.callguard_has_no_internet_access_nothing))
             }
         }
     }

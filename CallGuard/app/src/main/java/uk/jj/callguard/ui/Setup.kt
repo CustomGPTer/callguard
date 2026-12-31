@@ -3,6 +3,9 @@
 // Forks must keep the torusapps.com credit. See NOTICE.
 package uk.jj.callguard.ui
 
+import uk.jj.callguard.R
+import uk.jj.callguard.Str
+import android.Manifest
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.tween
@@ -93,24 +96,24 @@ fun Setup(store: Store, platform: Platform, health: Health, refresh: () -> Unit,
                     Step.TEXT -> TextStep(s, store)
                     Step.PIN -> PinStep(s, store, platform) { }
                     Step.ALLOW -> {
-                        StepTitle("Allow what CallGuard needs", "Android asks you to agree to each of these. CallGuard uses them only to keep and label your calls, on this phone.")
+                        StepTitle(Str.t(R.string.allow_what_callguard_needs), Str.t(R.string.android_asks_you_to_agree_to))
                         PermissionsCard(s, health, platform, refresh)
                     }
                     Step.RECORDER -> {
-                        StepTitle("How calls are recorded", "CallGuard records the call itself and turns the speaker on so it catches the caller clearly. No beep, no tone, no message: the caller can't tell.")
+                        StepTitle(Str.t(R.string.how_calls_are_recorded), Str.t(R.string.callguard_records_the_call_itself_and))
                         RecorderCards(s, store, health, platform)
                     }
                     Step.RULE -> {
-                        StepTitle("Which calls to keep", "You can change this any time.")
+                        StepTitle(Str.t(R.string.which_calls_to_keep), Str.t(R.string.you_can_change_this_any_time))
                         RuleChoice(s.rule) { r -> store.updateSettings { it.copy(rule = r) } }
                     }
                     Step.EARLIER -> {
-                        StepTitle("Earlier call recordings", "Your phone already has $earlier call recording${if (earlier == 1) "" else "s"} from before today. CallGuard can lock them away too, so you have them as evidence.")
-                        PrimaryButton("Bring them in", Modifier.fillMaxWidth().testTag("import")) {
-                            platform.importNow(true) { n -> platform.toast("$n recording${if (n == 1) "" else "s"} brought in"); earlier = 0; at = steps.indexOf(Step.DONE).coerceAtLeast(0) }
+                        StepTitle(Str.t(R.string.earlier_call_recordings), Str.q(R.plurals.earlier_recordings, earlier, earlier))
+                        PrimaryButton(Str.t(R.string.bring_them_in), Modifier.fillMaxWidth().testTag("import")) {
+                            platform.importNow(true) { n -> platform.toast(Str.q(R.plurals.recordings_brought_in, n, n)); earlier = 0; at = steps.indexOf(Step.DONE).coerceAtLeast(0) }
                         }
                         Gap(10.dp)
-                        Text("The originals stay where they are, in your phone's recordings folder.", style = Type.small, color = p.inkFaint)
+                        Text(Str.t(R.string.the_originals_stay_where_they_are), style = Type.small, color = p.inkFaint)
                     }
                     Step.DONE -> Done(s, health)
                 }
@@ -119,11 +122,11 @@ fun Setup(store: Store, platform: Platform, health: Health, refresh: () -> Unit,
         }
         // Buttons, docked at the bottom.
         Row(Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = 22.dp, vertical = 14.dp), verticalAlignment = Alignment.CenterVertically) {
-            if (at > 0 && step != Step.DONE) TextButtonCalm("Back") { at-- } else Spacer(Modifier.width(1.dp))
+            if (at > 0 && step != Step.DONE) TextButtonCalm(Str.t(R.string.back)) { at-- } else Spacer(Modifier.width(1.dp))
             Spacer(Modifier.weight(1f))
             val canGo = when (step) { Step.PIN -> s.hasPin; else -> true }
             PrimaryButton(
-                when (step) { Step.WELCOME -> "Get started"; Step.DONE -> "Open CallGuard"; Step.EARLIER -> "Not now"; else -> "Next" },
+                when (step) { Step.WELCOME -> Str.t(R.string.get_started); Step.DONE -> Str.t(R.string.open_callguard); Step.EARLIER -> Str.t(R.string.not_now); else -> Str.t(R.string.next) },
                 Modifier.testTag("next"), enabled = canGo,
             ) {
                 if (step == Step.DONE) { store.updateSettings { it.copy(onboarded = true) }; platform.started() }
@@ -150,26 +153,26 @@ private fun Welcome() {
         Gap(20.dp)
         BrandIcon(Modifier.size(132.dp))
         Gap(24.dp)
-        Text("Welcome to CallGuard", style = Type.display, color = p.ink, textAlign = TextAlign.Center)
+        Text(Str.t(R.string.welcome_to_callguard), style = Type.display, color = p.ink, textAlign = TextAlign.Center)
         Gap(10.dp)
-        Text("CallGuard quietly keeps a copy of calls from scammers and fraudsters, so you have proof of what was said.", style = Type.body, color = p.inkSoft, textAlign = TextAlign.Center)
+        Text(Str.t(R.string.callguard_quietly_keeps_a_copy_of), style = Type.body, color = p.inkSoft, textAlign = TextAlign.Center)
     }
     Gap(26.dp)
     CalmCard(Modifier.fillMaxWidth()) {
-        ProtectLine(Icons.Outlined.VolumeOff, "The caller can't tell", "No beep, no tone, no message. Nothing changes on their end.")
+        ProtectLine(Icons.Outlined.VolumeOff, Str.t(R.string.the_caller_cant_tell), Str.t(R.string.no_beep_no_tone_no_message))
         Gap(14.dp)
-        ProtectLine(Icons.Outlined.Lock, "Locked away", "Every recording is encrypted on this phone, behind your PIN.")
+        ProtectLine(Icons.Outlined.Lock, Str.t(R.string.locked_away), Str.t(R.string.every_recording_is_encrypted_on_this))
         Gap(14.dp)
-        ProtectLine(Icons.Outlined.Fingerprint, "Proof it's real", "A fingerprint shows the recording hasn't been changed.")
+        ProtectLine(Icons.Outlined.Fingerprint, Str.t(R.string.proof_its_real), Str.t(R.string.a_fingerprint_shows_the_recording_hasnt))
         Gap(14.dp)
-        ProtectLine(Icons.Outlined.CloudOff, "Stays on your phone", "CallGuard has no internet access. Nothing is ever sent anywhere.")
+        ProtectLine(Icons.Outlined.CloudOff, Str.t(R.string.stays_on_your_phone), Str.t(R.string.callguard_has_no_internet_access_nothing_2))
     }
 }
 
 @Composable
 private fun TextStep(s: Settings, store: Store) {
     val p = LocalPalette.current
-    StepTitle("Make it easy to read", "Pick the writing size that's comfortable. This is how it will look.")
+    StepTitle(Str.t(R.string.make_it_easy_to_read), Str.t(R.string.pick_the_writing_size_thats_comfortable))
     TextSize.entries.forEach { t ->
         val on = s.textSize == t
         CalmCard(Modifier.fillMaxWidth().padding(bottom = 10.dp), onClick = { store.updateSettings { it.copy(textSize = t) } }, border = if (on) p.accent else null) {
@@ -181,7 +184,7 @@ private fun TextStep(s: Settings, store: Store) {
         }
     }
     Gap(10.dp)
-    BigToggle(Icons.Outlined.PhoneAndroid, "Simple layout", "One calm screen with big buttons. Turn off for tabs and extra options.", s.simpleMode, p.accent) { on ->
+    BigToggle(Icons.Outlined.PhoneAndroid, Str.t(R.string.simple_layout), Str.t(R.string.one_calm_screen_with_big_buttons_2), s.simpleMode, p.accent) { on ->
         store.updateSettings { it.copy(simpleMode = on) }
     }
 }
@@ -193,16 +196,16 @@ private fun PinStep(s: Settings, store: Store, platform: Platform, onSet: () -> 
     var entry by remember { mutableStateOf("") }
     var mismatch by remember { mutableStateOf(false) }
     val done = s.hasPin
-    StepTitle("Choose a PIN", if (done) "Your PIN is set. Recordings can only be opened or deleted with it." else "Recordings are locked behind this PIN, so no one else can listen to them or delete them.")
+    StepTitle(Str.t(R.string.choose_a_pin), if (done) Str.t(R.string.your_pin_is_set_recordings_can) else Str.t(R.string.recordings_are_locked_behind_this_pin))
     Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
         if (done) {
             Icon(Icons.Outlined.CheckCircle, null, tint = p.safe, modifier = Modifier.size(64.dp))
             Gap(10.dp)
-            Text("PIN set", style = Type.heading, color = p.ink)
+            Text(Str.t(R.string.pin_set), style = Type.heading, color = p.ink)
             Gap(8.dp)
-            TextButtonCalm("Choose a different PIN", color = p.accent) { store.updateSettings { it.copy(pinHash = "", pinSalt = "") }; first = ""; entry = "" }
+            TextButtonCalm(Str.t(R.string.choose_a_different_pin), color = p.accent) { store.updateSettings { it.copy(pinHash = "", pinSalt = "") }; first = ""; entry = "" }
         } else {
-            Text(if (mismatch) "Those didn't match. Start again." else if (first.isEmpty()) "Enter 4 numbers" else "Enter them again to check", style = Type.bodyMedium, color = if (mismatch) p.danger else p.inkSoft)
+            Text(if (mismatch) Str.t(R.string.those_didnt_match_start_again) else if (first.isEmpty()) Str.t(R.string.enter_4_numbers) else Str.t(R.string.enter_them_again_to_check), style = Type.bodyMedium, color = if (mismatch) p.danger else p.inkSoft)
             Gap(16.dp)
             PinDots(entry.length, 4)
             Gap(22.dp)
@@ -222,7 +225,7 @@ private fun PinStep(s: Settings, store: Store, platform: Platform, onSet: () -> 
     }
     if (done && platform.canUseBiometric()) {
         Gap(18.dp)
-        BigToggle(Icons.Outlined.Fingerprint, "Unlock with fingerprint or face", "Quicker than typing the PIN. The PIN still works.", s.lockBiometric, p.accent) { on -> store.updateSettings { it.copy(lockBiometric = on) } }
+        BigToggle(Icons.Outlined.Fingerprint, Str.t(R.string.unlock_with_fingerprint_or_face), Str.t(R.string.quicker_than_typing_the_pin_the), s.lockBiometric, p.accent) { on -> store.updateSettings { it.copy(lockBiometric = on) } }
     }
 }
 
@@ -233,10 +236,10 @@ private fun Done(s: Settings, health: Health) {
         Gap(30.dp)
         BrandIcon(Modifier.size(132.dp))
         Gap(22.dp)
-        Text(if (health.ok(s)) "You're protected" else "Nearly there", style = Type.display, color = p.ink, textAlign = TextAlign.Center)
+        Text(if (health.ok(s)) Str.t(R.string.youre_protected) else Str.t(R.string.nearly_there), style = Type.display, color = p.ink, textAlign = TextAlign.Center)
         Gap(10.dp)
         Text(
-            if (health.ok(s)) ruleLine(s) + " You don't need to do anything during a call." else "One or two things still need switching on. The home screen will show you what, with a button to fix it.",
+            if (health.ok(s)) Str.f(R.string.you_dont_need_to_do_anything, ruleLine(s)) else Str.t(R.string.one_or_two_things_still_need),
             style = Type.body, color = p.inkSoft, textAlign = TextAlign.Center,
         )
     }
@@ -253,7 +256,7 @@ fun RuleChoice(rule: RecordRule, onPick: (RecordRule) -> Unit) {
                 Icon(if (on) Icons.Outlined.CheckCircle else Icons.Outlined.RadioButtonUnchecked, null, tint = if (on) p.accent else p.inkFaint, modifier = Modifier.size(28.dp))
                 Spacer(Modifier.width(14.dp))
                 Column(Modifier.weight(1f)) {
-                    Text(r.title + if (r == RecordRule.UNKNOWN) "  (recommended)" else "", style = Type.bodyMedium, color = p.ink)
+                    Text(if (r == RecordRule.UNKNOWN) Str.f(R.string.recommended, r.title) else r.title, style = Type.bodyMedium, color = p.ink)
                     Gap(2.dp)
                     Text(r.help, style = Type.small, color = p.inkSoft)
                 }
@@ -274,25 +277,25 @@ fun PermissionsCard(s: Settings, health: Health, platform: Platform, refresh: ()
                 Icon(if (ok) Icons.Outlined.CheckCircle else Icons.Outlined.RadioButtonUnchecked, null, tint = if (ok) p.safe else p.inkFaint, modifier = Modifier.size(26.dp))
                 Spacer(Modifier.width(12.dp))
                 Column(Modifier.weight(1f)) {
-                    Text(Health.friendly(perm).replaceFirstChar { it.uppercase() }, style = Type.bodyMedium, color = p.ink)
+                    Text(Health.friendly(perm).replaceFirstChar { it.uppercase(Str.locale()) }, style = Type.bodyMedium, color = p.ink)
                     Text(why(perm), style = Type.small, color = p.inkSoft)
                 }
             }
         }
     }
     Gap(16.dp)
-    if (needed.any { it !in health.granted }) PrimaryButton("Allow", Modifier.fillMaxWidth().testTag("allow")) {
+    if (needed.any { it !in health.granted }) PrimaryButton(Str.t(R.string.allow), Modifier.fillMaxWidth().testTag("allow")) {
         platform.requestPermissions(needed.filter { it !in health.granted }) { refresh() }
-    } else Text("All allowed. Thank you.", style = Type.bodyMedium, color = p.safe)
+    } else Text(Str.t(R.string.all_allowed_thank_you), style = Type.bodyMedium, color = p.safe)
 }
 
-private fun why(perm: String) = when (Health.friendly(perm)) {
-    "microphone" -> "To record the call."
-    "phone" -> "To know when a call starts and ends."
-    "call history" -> "To label each recording with the number and time."
-    "contacts" -> "To tell strangers from people you know. Contacts are never recorded unless you choose."
-    "music and audio" -> "To pick up recordings made by your phone's own call recorder."
-    "notifications" -> "For the quiet notice during a call. Optional."
+private fun why(perm: String) = when (perm) {
+    Manifest.permission.RECORD_AUDIO -> Str.t(R.string.to_record_the_call)
+    Manifest.permission.READ_PHONE_STATE -> Str.t(R.string.to_know_when_a_call_starts)
+    Manifest.permission.READ_CALL_LOG -> Str.t(R.string.to_label_each_recording_with_the)
+    Manifest.permission.READ_CONTACTS -> Str.t(R.string.to_tell_strangers_from_people_you)
+    Manifest.permission.READ_MEDIA_AUDIO, Manifest.permission.READ_EXTERNAL_STORAGE -> Str.t(R.string.to_pick_up_recordings_made_by)
+    Manifest.permission.POST_NOTIFICATIONS -> Str.t(R.string.for_the_quiet_notice_during_a)
     else -> ""
 }
 
@@ -306,11 +309,11 @@ fun RecorderCards(s: Settings, store: Store, health: Health, platform: Platform)
     val p = LocalPalette.current
     if (s.useBuiltIn) KeeperCard(health, platform)
     Gap(18.dp)
-    BigToggle(Icons.Outlined.PhoneAndroid, "Also pick up my phone's own call recordings", "If you record calls with your phone's own recorder, CallGuard locks those away too.", s.usePhoneRecorder, p.accent) { on ->
+    BigToggle(Icons.Outlined.PhoneAndroid, Str.t(R.string.also_pick_up_my_phones_own), Str.t(R.string.if_you_record_calls_with_your), s.usePhoneRecorder, p.accent) { on ->
         store.updateSettings { it.copy(usePhoneRecorder = on) }
     }
     Gap(8.dp)
-    Text("Careful: many phones' own call recorders, including newer Samsung and Pixel phones, say \"This call is being recorded\" to the caller, and it can't be switched off. CallGuard's own recorder never does.",
+    Text(Str.t(R.string.careful_many_phones_own_call_recorders),
         style = Type.small, color = p.warn, modifier = Modifier.padding(horizontal = 4.dp))
     if (s.usePhoneRecorder && platform.isSamsung) {
         Gap(14.dp)
@@ -322,25 +325,25 @@ fun RecorderCards(s: Settings, store: Store, health: Health, platform: Platform)
 fun PhoneRecorderCard(s: Settings, store: Store, platform: Platform) {
     val p = LocalPalette.current
     CalmCard(Modifier.fillMaxWidth()) {
-        Text(if (s.rule == RecordRule.MANUAL) "Record with Samsung's Record button" else "Switch on Samsung's automatic call recording", style = Type.heading, color = p.ink)
+        Text(if (s.rule == RecordRule.MANUAL) Str.t(R.string.record_with_samsungs_record_button) else Str.t(R.string.switch_on_samsungs_automatic_call_recording), style = Type.heading, color = p.ink)
         Gap(6.dp)
-        Text("Newer Samsung phones say \"This call is being recorded\" to the caller when this records.", style = Type.small, color = p.warn)
+        Text(Str.t(R.string.newer_samsung_phones_say_this_call), style = Type.small, color = p.warn)
         Gap(12.dp)
         val steps = if (s.rule == RecordRule.MANUAL) listOf(
-            "During a call you want to keep, tap the three dots ⋮ on the call screen.",
-            "Tap Record call. Samsung saves it and CallGuard locks it away when the call ends.",
-            "If you'd rather not have to remember, choose \"Numbers not in my contacts\" and switch on automatic recording.",
+            Str.t(R.string.during_a_call_you_want_to),
+            Str.t(R.string.tap_record_call_samsung_saves_it),
+            Str.t(R.string.if_youd_rather_not_have_to),
         ) else listOf(
-            "Open the Phone app (button below).",
-            "Tap the three dots ⋮ at the top right, then Settings.",
-            "Tap Record calls, then Auto record calls, and switch it on.",
-            "Choose \"${if (s.rule == RecordRule.ALL) "All calls" else "Calls with unsaved numbers"}\".",
+            Str.t(R.string.open_the_phone_app_button_below),
+            Str.t(R.string.tap_the_three_dots_at_the),
+            Str.t(R.string.tap_record_calls_then_auto_record),
+            Str.f(R.string.choose, if (s.rule == RecordRule.ALL) Str.t(R.string.all_calls) else Str.t(R.string.calls_with_unsaved_numbers)),
         )
         steps.forEachIndexed { i, t -> NumberedLine(i + 1, t) }
         Gap(6.dp)
-        SecondaryButton("Open the Phone app", Modifier.fillMaxWidth(), icon = Icons.Outlined.PhoneAndroid) { platform.openPhoneApp() }
+        SecondaryButton(Str.t(R.string.open_the_phone_app), Modifier.fillMaxWidth(), icon = Icons.Outlined.PhoneAndroid) { platform.openPhoneApp() }
         Gap(12.dp)
-        BigToggle(Icons.Outlined.CheckCircle, if (s.rule == RecordRule.MANUAL) "I know how to do this" else "I've switched it on", "Tick once it's done.", s.phoneRecorderConfirmed, p.safe) { on ->
+        BigToggle(Icons.Outlined.CheckCircle, if (s.rule == RecordRule.MANUAL) Str.t(R.string.i_know_how_to_do_this) else Str.t(R.string.ive_switched_it_on), Str.t(R.string.tick_once_its_done), s.phoneRecorderConfirmed, p.safe) { on ->
             store.updateSettings { it.copy(phoneRecorderConfirmed = on, usePhoneRecorder = true) }
         }
     }
@@ -352,26 +355,26 @@ fun KeeperCard(health: Health, platform: Platform) {
     val p = LocalPalette.current
     CalmCard(Modifier.fillMaxWidth(), border = if (health.keeperOn) p.safe else null) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text("Turn on the call keeper", style = Type.heading, color = p.ink, modifier = Modifier.weight(1f))
-            Pill(if (health.keeperOn) "On" else "Off", if (health.keeperOn) p.safe else p.warn)
+            Text(Str.t(R.string.turn_on_the_call_keeper), style = Type.heading, color = p.ink, modifier = Modifier.weight(1f))
+            Pill(if (health.keeperOn) Str.t(R.string.keeper_on) else Str.t(R.string.keeper_off), if (health.keeperOn) p.safe else p.warn)
         }
         Gap(10.dp)
         if (health.keeperOn) {
-            Text("The call keeper is on. CallGuard can now record calls.", style = Type.body, color = p.inkSoft)
+            Text(Str.t(R.string.the_call_keeper_is_on_callguard), style = Type.body, color = p.inkSoft)
         } else {
-            Text("Android only lets an app record calls in the background through an Accessibility setting.", style = Type.body, color = p.inkSoft)
+            Text(Str.t(R.string.android_only_lets_an_app_record), style = Type.body, color = p.inkSoft)
             Gap(12.dp)
-            NumberedLine(1, "Tap \"Open Accessibility\" below.")
-            NumberedLine(2, "Tap Installed apps (or Downloaded apps), then \"CallGuard call keeper\".")
-            NumberedLine(3, "Switch it on and tap Allow.")
-            SecondaryButton("Open Accessibility", Modifier.fillMaxWidth().testTag("a11y"), icon = Icons.Outlined.Accessibility) { platform.openAccessibility() }
+            NumberedLine(1, Str.t(R.string.tap_open_accessibility_below))
+            NumberedLine(2, Str.f(R.string.tap_installed_apps_or_downloaded_apps, Str.phone(R.string.guard_service_label)))
+            NumberedLine(3, Str.t(R.string.switch_it_on_and_tap_allow))
+            SecondaryButton(Str.t(R.string.open_accessibility), Modifier.fillMaxWidth().testTag("a11y"), icon = Icons.Outlined.Accessibility) { platform.openAccessibility() }
             if (platform.sdk >= 33) {
                 Gap(16.dp)
-                Text("Greyed out, or says \"Restricted setting\"?", style = Type.bodyMedium, color = p.ink)
+                Text(Str.t(R.string.greyed_out_or_says_restricted_setting), style = Type.bodyMedium, color = p.ink)
                 Gap(4.dp)
-                Text("Android does this for apps that don't come from the Play Store. Tap \"Open app info\", then the three dots ⋮ at the top right, then \"Allow restricted settings\". Then try step 1 again.", style = Type.small, color = p.inkSoft)
+                Text(Str.t(R.string.android_does_this_for_apps_that), style = Type.small, color = p.inkSoft)
                 Gap(10.dp)
-                SecondaryButton("Open app info", Modifier.fillMaxWidth()) { platform.openAppInfo() }
+                SecondaryButton(Str.t(R.string.open_app_info), Modifier.fillMaxWidth()) { platform.openAppInfo() }
             }
         }
     }

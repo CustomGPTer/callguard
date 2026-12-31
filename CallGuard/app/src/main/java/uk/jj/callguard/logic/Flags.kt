@@ -3,6 +3,8 @@
 // Forks must keep the torusapps.com credit. See NOTICE.
 package uk.jj.callguard.logic
 
+import uk.jj.callguard.R
+import uk.jj.callguard.Str
 import uk.jj.callguard.data.Line
 
 /**
@@ -15,12 +17,14 @@ import uk.jj.callguard.data.Line
  */
 object Flags {
 
-    data class Group(val key: String, val title: String, val why: String, val strong: List<String>, val weak: List<String>) {
+    data class Group(val key: String, private val titleId: Int, private val whyId: Int, val strong: List<String>, val weak: List<String>) {
+        val title: String get() = Str.t(titleId)
+        val why: String get() = Str.t(whyId)
         val phrases: List<String> get() = strong + weak
     }
 
     val groups = listOf(
-        Group("bank", "Pretending to be your bank", "Your bank will never ask you to move money to keep it safe. A \"safe account\" is always a scam.",
+        Group("bank", R.string.scam_bank, R.string.scam_bank_why,
             strong = listOf(
                 "safe account", "move your money", "account has been compromised", "account is compromised", "account's been compromised", "your card has been cloned",
                 "card has been cloned", "account has been hacked", "move it to a new account",
@@ -31,7 +35,7 @@ object Flags {
                 "transfer the money", "protect your money", "your savings", "move your savings", "money laundering", "cloned", "freeze your account",
                 "approve the payment", "approve it", "banking app", "authorise the payment",
             )),
-        Group("codes", "Asking for codes or details", "No real bank, police officer or company will ask for your PIN, password or a code sent to your phone.",
+        Group("codes", R.string.scam_codes, R.string.scam_codes_why,
             strong = listOf(
                 "the code we sent", "code we've sent", "code we have sent", "code you've received", "code you have received", "read me the code",
                 "read out the code", "tell me the code", "give me the code", "read me the numbers", "long number on your card",
@@ -42,7 +46,7 @@ object Flags {
                 "your pin number", "your pin", "pin number", "password", "card details", "card number", "sort code", "account number", "mother's maiden name",
                 "card reader",
             )),
-        Group("pay", "Unusual ways to pay", "Gift cards, vouchers, cryptocurrency and transfers to new accounts are how scammers take money, because it can't be got back.",
+        Group("pay", R.string.scam_pay, R.string.scam_pay_why,
             strong = listOf(
                 "buy gift cards", "buy some gift cards", "pay in gift cards", "pay with gift cards", "pay by gift card", "gift card numbers",
                 "scratch off", "bitcoin machine", "bitcoin atm", "crypto atm", "upfront fee", "up front fee",
@@ -52,13 +56,13 @@ object Flags {
                 "bitcoin", "crypto", "cryptocurrency", "western union", "moneygram", "new account", "new payee", "admin fee",
                 "processing fee", "release the money", "release the funds",
             )),
-        Group("rush", "Rushing you", "Scammers rush you so you don't stop to think. A genuine caller won't mind you hanging up to check.",
+        Group("rush", R.string.scam_rush, R.string.scam_rush_why,
             strong = emptyList(),
             weak = listOf(
                 "right now", "immediately", "urgent", "urgently", "straight away", "within the hour", "last chance", "act now",
                 "before it's too late", "time is running out", "today only", "as quickly as possible",
             )),
-        Group("secret", "Telling you to keep it secret", "\"Don't tell anyone\" and being told what to say to the bank are among the clearest signs of a scam.",
+        Group("secret", R.string.scam_secret, R.string.scam_secret_why,
             strong = listOf(
                 "don't tell anyone", "do not tell anyone", "don't tell anybody", "do not tell anybody", "don't tell the bank",
                 "do not tell the bank", "keep this between us", "the bank staff are involved", "staff are involved", "if the bank asks",
@@ -69,7 +73,7 @@ object Flags {
                 "don't tell your", "do not tell your", "keep this to yourself", "don't discuss", "don't hang up", "do not hang up",
                 "stay on the line", "if anyone asks",
             )),
-        Group("threat", "Threats and authority", "HMRC, the police and the courts don't phone to demand payment or threaten arrest.",
+        Group("threat", R.string.scam_threat, R.string.scam_threat_why,
             strong = listOf(
                 "warrant for your arrest", "arrest warrant", "you will be arrested", "you'll be arrested", "you are going to be arrested",
                 "national insurance number has been suspended", "your national insurance number is suspended",
@@ -79,7 +83,7 @@ object Flags {
                 "national insurance", "court", "bailiff", "bailiffs", "prosecution", "legal action", "illegal activity", "press one",
                 "press 1", "suspended",
             )),
-        Group("remote", "Getting into your phone or computer", "Never install an app or share your screen because a caller asked you to.",
+        Group("remote", R.string.scam_remote, R.string.scam_remote_why,
             strong = listOf(
                 "anydesk", "any desk", "teamviewer", "team viewer", "quick support", "rustdesk", "ultraviewer", "your computer has a virus",
                 "your computer has been hacked", "your internet will be cut off", "your broadband will be cut off", "access your computer",
@@ -88,19 +92,19 @@ object Flags {
                 "remote access", "download an app", "install an app", "download the app", "screen share", "share your screen",
                 "go to your computer", "access to your computer", "your router", "microsoft", "your ip address",
             )),
-        Group("courier", "Sending someone to you", "No bank or police force sends a courier to collect cards, cash or valuables.",
+        Group("courier", R.string.scam_courier, R.string.scam_courier_why,
             strong = listOf(
                 "collect your card", "collect the card", "collect your cards", "send a courier", "courier will collect", "courier to collect",
                 "hand it to the courier", "give it to the courier", "buy gold", "put your card in an envelope",
             ),
             weak = listOf("courier", "send someone round", "withdraw cash", "withdraw the cash", "take out cash")),
-        Group("prize", "Too good to be true", "Prizes you didn't enter and \"guaranteed\" returns are always scams.",
+        Group("prize", R.string.scam_prize, R.string.scam_prize_why,
             strong = listOf("guaranteed return", "guaranteed returns", "guarantee return", "guarantee returns", "release fee", "claim your prize", "pay to claim"),
             weak = listOf(
                 "you've won", "you have won", "prize", "lottery", "investment opportunity", "risk free", "risk-free", "compensation",
                 "refund", "you've been selected", "approved for a loan", "pre-approved",
             )),
-        Group("family", "Pretending to be someone you know", "Scammers pretend to be a grandchild or friend in trouble who needs money fast. Ring them back on the number you already have.",
+        Group("family", R.string.scam_family, R.string.scam_family_why,
             strong = emptyList(),
             weak = listOf(
                 "lost my phone", "my new number", "this is my new number", "i'm in trouble", "i've been in an accident", "i need money",
@@ -162,7 +166,7 @@ object Flags {
 
     /** Hits grouped by trick, strongest and most common first, for the summary card and the report. */
     fun summary(hits: List<Hit>): List<Pair<Group, List<String>>> {
-        val mineGroup = Group(MINE, "Your own warning words", "Words you added in Settings.", emptyList(), emptyList())
+        val mineGroup = Group(MINE, R.string.scam_mine, R.string.scam_mine_why, emptyList(), emptyList())
         return hits.groupBy { it.group }
             .map { (k, hs) -> Triple(groups.firstOrNull { it.key == k } ?: mineGroup, hs.map { it.phrase }.distinct(), hs.any { it.strong }) }
             .sortedWith(compareByDescending<Triple<Group, List<String>, Boolean>> { it.third }.thenByDescending { it.second.size })

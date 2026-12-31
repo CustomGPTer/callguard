@@ -4,6 +4,7 @@
 package uk.jj.callguard
 
 import android.content.ActivityNotFoundException
+import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.net.Uri
@@ -31,7 +32,7 @@ import uk.jj.callguard.ui.Platform
 class MainActivity : FragmentActivity() {
 
     private val gate = LockGate()
-    private val nav = Nav()
+    private var nav = Nav()
     private var stoppedAt = 0L
     private val app get() = application as CallGuardApp
 
@@ -49,7 +50,7 @@ class MainActivity : FragmentActivity() {
         val name = runCatching {
             val doc = android.provider.DocumentsContract.buildDocumentUriUsingTree(uri, android.provider.DocumentsContract.getTreeDocumentId(uri))
             contentResolver.query(doc, arrayOf(android.provider.DocumentsContract.Document.COLUMN_DISPLAY_NAME), null, null, null)?.use { c -> if (c.moveToFirst()) c.getString(0) else null }
-        }.getOrNull() ?: "Chosen folder"
+        }.getOrNull() ?: Shown.CHOSEN_FOLDER
         job?.invoke(uri.toString(), name)
     }
 
@@ -65,9 +66,9 @@ class MainActivity : FragmentActivity() {
     private var backupJob: ((String?) -> Unit)? = null
     private val createBackup = registerForActivityResult(ActivityResultContracts.CreateDocument("application/octet-stream")) { uri ->
         val job = backupJob; backupJob = null
-        if (uri == null) { job?.invoke("Not saved."); return@registerForActivityResult }
+        if (uri == null) { job?.invoke(Str.t(R.string.not_saved)); return@registerForActivityResult }
         Thread {
-            val err = runCatching { contentResolver.openOutputStream(uri, "wt")?.use { BackupFiles.writeTo(this, it) } ?: "Couldn't write the file." }.getOrElse { "The backup couldn't be saved." }
+            val err = runCatching { contentResolver.openOutputStream(uri, "wt")?.use { BackupFiles.writeTo(this, it) } ?: Str.t(R.string.couldnt_write_the_file) }.getOrElse { Str.t(R.string.the_backup_couldnt_be_saved) }
             runOnUiThread { job?.invoke(err) }
         }.start()
     }
@@ -135,7 +136,7 @@ class MainActivity : FragmentActivity() {
                 val send = Intent(Intent.ACTION_SEND).setType("application/zip").putExtra(Intent.EXTRA_STREAM, uri)
                     .putExtra(Intent.EXTRA_SUBJECT, subject).putExtra(Intent.EXTRA_TEXT, body).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
                 if (to != null && to.email.isNotBlank()) send.putExtra(Intent.EXTRA_EMAIL, arrayOf(to.email))
-                startActivity(Intent.createChooser(send, if (to != null) "Send to ${to.name}" else "Send evidence pack"))
+                startActivity(Intent.createChooser(send, if (to != null) Str.f(R.string.send_to, to.name) else Str.t(R.string.send_evidence_pack)))
             }
         }
         override fun saveFile(file: java.io.File, mime: String, onDone: (Boolean) -> Unit) {
@@ -145,11 +146,11 @@ class MainActivity : FragmentActivity() {
         override fun text(phone: String, message: String) = launch(Intent(Intent.ACTION_SENDTO, Uri.parse("smsto:" + Uri.encode(phone))).putExtra("sms_body", message))
         override fun blockNumber(number: String) {
             runCatching {
-                getSystemService(android.content.ClipboardManager::class.java)?.setPrimaryClip(android.content.ClipData.newPlainText("Number", number))
+                getSystemService(android.content.ClipboardManager::class.java)?.setPrimaryClip(android.content.ClipData.newPlainText(Str.t(R.string.number), number))
             }
             val tm = getSystemService(android.telecom.TelecomManager::class.java)
             val i = runCatching { tm?.createManageBlockedNumbersIntent() }.getOrNull()
-            if (i != null) { launch(i); toast("Number copied. Tap Add, then paste it in.") } else toast("Number copied. Block it in your Phone app's settings.")
+            if (i != null) { launch(i); toast(Str.t(R.string.number_copied_tap_add_then_paste)) } else toast(Str.t(R.string.number_copied_block_it_in_your))
         }
         override fun pickContact(onDone: (name: String?, phone: String?) -> Unit) {
             contactJob = onDone
@@ -162,7 +163,7 @@ class MainActivity : FragmentActivity() {
         }
         override fun backupNow(fileName: String, onDone: (String?) -> Unit) {
             backupJob = onDone
-            runCatching { createBackup.launch(fileName) }.onFailure { backupJob = null; onDone("Couldn't open the save screen.") }
+            runCatching { createBackup.launch(fileName) }.onFailure { backupJob = null; onDone(Str.t(R.string.couldnt_open_the_save_screen)) }
         }
         override fun pickBackup(onPicked: (String?) -> Unit) {
             pickJob = onPicked
@@ -182,6 +183,12 @@ class MainActivity : FragmentActivity() {
         override fun openUrl(url: String) = launch(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
         override fun email(to: String, subject: String) = launch(Intent(Intent.ACTION_SENDTO, Uri.parse("mailto:$to?subject=" + Uri.encode(subject))))
         override fun applyLauncher(icon: String, name: String) = LauncherSwitcher.apply(this@MainActivity, icon, name)
+        override fun language(tag: String) {
+            Str.choose(tag)
+            uk.jj.callguard.capture.CallCapture.renameChannel(this@MainActivity)
+            kept = nav
+            recreate()
+        }
         override fun canUseBiometric(): Boolean =
             BiometricManager.from(this@MainActivity).canAuthenticate(BiometricManager.Authenticators.BIOMETRIC_WEAK) == BiometricManager.BIOMETRIC_SUCCESS
         override fun askBiometric(onSuccess: () -> Unit) {
@@ -189,7 +196,7 @@ class MainActivity : FragmentActivity() {
                 override fun onAuthenticationSucceeded(result: BiometricPrompt.AuthenticationResult) = onSuccess()
             })
             runCatching {
-                prompt.authenticate(BiometricPrompt.PromptInfo.Builder().setTitle("Unlock").setNegativeButtonText("Use PIN")
+                prompt.authenticate(BiometricPrompt.PromptInfo.Builder().setTitle(Str.t(R.string.unlock)).setNegativeButtonText(Str.t(R.string.use_pin))
                     .setAllowedAuthenticators(BiometricManager.Authenticators.BIOMETRIC_WEAK).build())
             }
         }
@@ -206,13 +213,18 @@ class MainActivity : FragmentActivity() {
         try { startActivity(i) } catch (_: ActivityNotFoundException) { } catch (_: SecurityException) { }
     }
 
+    override fun attachBaseContext(base: Context) { super.attachBaseContext(base); Str.apply(this) }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
         // Recordings never appear in the recent-apps preview or in screenshots taken by other apps.
         window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
         val store = app.store
-        gate.locked = store.settings.value.hasPin
+        // Opened again only to change language: stay on the same screen, already unlocked.
+        val same = kept; kept = null
+        if (same != null) nav = same
+        gate.locked = store.settings.value.hasPin && same == null
         setContent { CallGuardRoot(store, platform, gate, nav, showOpening = savedInstanceState == null) }
     }
 
@@ -236,5 +248,10 @@ class MainActivity : FragmentActivity() {
             uk.jj.callguard.speech.CallJobs.watch(this)
             if (uk.jj.callguard.speech.Transcriber.pending(this).isNotEmpty()) uk.jj.callguard.speech.CallJobs.now(this)
         }
+    }
+
+    private companion object {
+        /** Where the person was when they changed the language, for the moment it takes to open the screen again. */
+        var kept: Nav? = null
     }
 }

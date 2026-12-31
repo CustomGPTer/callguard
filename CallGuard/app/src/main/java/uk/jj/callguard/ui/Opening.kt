@@ -3,6 +3,8 @@
 // Forks must keep the torusapps.com credit. See NOTICE.
 package uk.jj.callguard.ui
 
+import uk.jj.callguard.R
+import uk.jj.callguard.Str
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.tween
@@ -117,7 +119,7 @@ fun OpeningFrame(title: String, a: Float) {
             Text(title, style = Type.display.copy(fontSize = Type.display.fontSize * 1.3f), color = Color(0xFFF2FFF0), textAlign = TextAlign.Center,
                 modifier = Modifier.alpha(tIn).offset(y = (14 * (1 - tIn)).dp).scale(0.96f + 0.04f * pop))
             val sIn = smooth(a, 0.72f, 0.95f)
-            Text("Every call kept safe", style = Type.body.copy(letterSpacing = Type.label.letterSpacing * 0.3f), color = Color(0xFFCDEFC0), textAlign = TextAlign.Center,
+            Text(Str.t(R.string.every_call_kept_safe), style = Type.body.copy(letterSpacing = Type.label.letterSpacing * 0.3f), color = Color(0xFFCDEFC0), textAlign = TextAlign.Center,
                 modifier = Modifier.alpha(sIn).offset(y = (10 * (1 - sIn)).dp))
         }
     }

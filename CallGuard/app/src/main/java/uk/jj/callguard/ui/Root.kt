@@ -3,6 +3,8 @@
 // Forks must keep the torusapps.com credit. See NOTICE.
 package uk.jj.callguard.ui
 
+import uk.jj.callguard.R
+import uk.jj.callguard.Str
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.tween
@@ -99,6 +101,8 @@ interface Platform {
     fun openUrl(url: String)
     fun email(to: String, subject: String) {}
     fun applyLauncher(icon: String, name: String)
+    /** Shows the app in another language ("" follows the phone), staying on the same screen. */
+    fun language(tag: String) {}
     fun canUseBiometric(): Boolean
     fun askBiometric(onSuccess: () -> Unit)
     fun keepScreenOn(on: Boolean) {}
@@ -125,6 +129,7 @@ sealed interface Route {
     data object Trusted : Route
     data object Words : Route
     data object Backup : Route
+    data object Language : Route
 }
 
 class Nav {
@@ -187,6 +192,7 @@ private fun Main(store: Store, platform: Platform, nav: Nav, health: Health, ref
                 Route.Trusted -> TrustedScreen(store, platform, nav)
                 Route.Words -> WordsScreen(store, nav)
                 Route.Backup -> BackupScreen(store, platform, nav)
+                Route.Language -> LanguageScreen(platform, nav)
             }
         }
     }
@@ -207,13 +213,13 @@ private fun Tabs(store: Store, platform: Platform, nav: Nav, health: Health, ref
     }
 }
 
-private data class TabItem(val label: String, val on: ImageVector, val off: ImageVector)
+private data class TabItem(val labelId: Int, val on: ImageVector, val off: ImageVector)
 
 private val tabItems = listOf(
-    TabItem("Calls", Icons.Filled.Call, Icons.Outlined.Call),
-    TabItem("Evidence", Icons.Filled.Gavel, Icons.Outlined.Gavel),
-    TabItem("Help", Icons.Filled.SupportAgent, Icons.Outlined.SupportAgent),
-    TabItem("Settings", Icons.Filled.Settings, Icons.Outlined.Settings),
+    TabItem(R.string.tab_calls, Icons.Filled.Call, Icons.Outlined.Call),
+    TabItem(R.string.tab_evidence, Icons.Filled.Gavel, Icons.Outlined.Gavel),
+    TabItem(R.string.tab_help, Icons.Filled.SupportAgent, Icons.Outlined.SupportAgent),
+    TabItem(R.string.tab_settings, Icons.Filled.Settings, Icons.Outlined.Settings),
 )
 
 /** Docked to the bottom edge: full width, solid, icon over label, pill behind the selected icon. */
@@ -225,15 +231,16 @@ fun BottomBar(selected: Int, onSelect: (Int) -> Unit) {
         Row(Modifier.fillMaxWidth().navigationBarsPadding().height(76.dp), verticalAlignment = Alignment.CenterVertically) {
             tabItems.forEachIndexed { i, t ->
                 val on = i == selected
+                val label = Str.t(t.labelId)
                 Column(
                     Modifier.weight(1f).height(76.dp).testTag("tab_$i")
                         .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null, role = Role.Tab) { onSelect(i) },
                     horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = androidx.compose.foundation.layout.Arrangement.Center,
                 ) {
                     Box(Modifier.width(64.dp).height(34.dp).clip(CircleShape).background(if (on) p.accentSoft else androidx.compose.ui.graphics.Color.Transparent), contentAlignment = Alignment.Center) {
-                        Icon(if (on) t.on else t.off, t.label, tint = if (on) p.accent else p.inkSoft, modifier = Modifier.size(24.dp))
+                        Icon(if (on) t.on else t.off, label, tint = if (on) p.accent else p.inkSoft, modifier = Modifier.size(24.dp))
                     }
-                    Text(t.label, style = Type.smallMedium.copy(fontSize = Type.smallMedium.fontSize * 0.9f), color = if (on) p.ink else p.inkSoft, maxLines = 1, modifier = Modifier.padding(top = 3.dp))
+                    Text(label, style = Type.smallMedium.copy(fontSize = Type.smallMedium.fontSize * 0.9f), color = if (on) p.ink else p.inkSoft, maxLines = 1, modifier = Modifier.padding(top = 3.dp))
                 }
             }
         }

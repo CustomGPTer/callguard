@@ -3,6 +3,8 @@
 // Forks must keep the torusapps.com credit. See NOTICE.
 package uk.jj.callguard.ui
 
+import uk.jj.callguard.R
+import uk.jj.callguard.Str
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
@@ -75,7 +77,7 @@ fun TopBar(title: String, onBack: (() -> Unit)?, closeIcon: ImageVector? = null,
     ) {
         Box(Modifier.size(48.dp), contentAlignment = Alignment.Center) {
             if (onBack != null) IconButton(onClick = onBack) {
-                Icon(closeIcon ?: Icons.AutoMirrored.Outlined.ArrowBack, contentDescription = "Back", tint = p.ink)
+                Icon(closeIcon ?: Icons.AutoMirrored.Outlined.ArrowBack, contentDescription = Str.t(R.string.back), tint = p.ink)
             }
         }
         Text(title, style = Type.bar, color = p.ink, modifier = Modifier.weight(1f), textAlign = TextAlign.Center, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
@@ -151,7 +153,7 @@ fun TextButtonCalm(text: String, modifier: Modifier = Modifier, color: Color? = 
 fun SectionLabel(text: String, modifier: Modifier = Modifier, trailing: (@Composable () -> Unit)? = null) {
     val p = LocalPalette.current
     Row(modifier.fillMaxWidth().padding(top = 26.dp, bottom = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-        Text(text.uppercase(), style = Type.label, color = p.inkSoft, modifier = Modifier.weight(1f))
+        Text(text.uppercase(Str.locale()), style = Type.label, color = p.inkSoft, modifier = Modifier.weight(1f))
         trailing?.invoke()
     }
 }

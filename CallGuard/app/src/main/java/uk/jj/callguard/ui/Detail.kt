@@ -3,6 +3,9 @@
 // Forks must keep the torusapps.com credit. See NOTICE.
 package uk.jj.callguard.ui
 
+import uk.jj.callguard.R
+import uk.jj.callguard.Shown
+import uk.jj.callguard.Str
 import android.media.MediaPlayer
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -79,7 +82,7 @@ fun DetailScreen(store: Store, platform: Platform, nav: Nav, id: Long) {
     val seek = remember(c.id) { androidx.compose.runtime.mutableLongStateOf(-1L) }
 
     Column(Modifier.fillMaxSize().imePadding()) {
-        TopBar(if (c.scam) "Scam call" else "Kept call", onBack = { nav.back() })
+        TopBar(if (c.scam) Str.t(R.string.scam_call) else Str.t(R.string.kept_call), onBack = { nav.back() })
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 18.dp)) {
             // Who and when
             Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
@@ -91,8 +94,8 @@ fun DetailScreen(store: Store, platform: Platform, nav: Nav, id: Long) {
                 if (c.scam || c.evidence) {
                     Gap(10.dp)
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        if (c.scam) Pill("Marked as a scam", p.danger)
-                        if (c.evidence) Pill("Kept as evidence", p.gold)
+                        if (c.scam) Pill(Str.t(R.string.marked_as_a_scam), p.danger)
+                        if (c.evidence) Pill(Str.t(R.string.kept_as_evidence), p.gold)
                     }
                 }
             }
@@ -100,67 +103,67 @@ fun DetailScreen(store: Store, platform: Platform, nav: Nav, id: Long) {
             Player(c, platform, seek) { if (!c.heard) store.updateCall(c.id) { it.copy(heard = true) } }
             WarningCard(c, s)
 
-            SectionLabel("Mark this call")
-            BigToggle(Icons.Outlined.Report, "This was a scam", "Marks it in red and keeps it safe from deleting by mistake.", c.scam, p.danger) { on ->
+            SectionLabel(Str.t(R.string.mark_this_call))
+            BigToggle(Icons.Outlined.Report, Str.t(R.string.this_was_a_scam), Str.t(R.string.marks_it_in_red_and_keeps), c.scam, p.danger) { on ->
                 store.updateCall(c.id) { it.copy(scam = on, evidence = it.evidence || on) }
             }
             Gap(10.dp)
-            BigToggle(Icons.Outlined.Gavel, "Keep as evidence", "Shows it on the Evidence list. Deleting it needs an extra check.", c.evidence, p.gold) { on ->
+            BigToggle(Icons.Outlined.Gavel, Str.t(R.string.keep_as_evidence), Str.t(R.string.shows_it_on_the_evidence_list), c.evidence, p.gold) { on ->
                 store.updateCall(c.id) { it.copy(evidence = on) }
             }
 
             TranscriptCard(c, s, platform) { ms -> seek.longValue = ms }
 
-            SectionLabel("Your note")
+            SectionLabel(Str.t(R.string.your_note))
             OutlinedTextField(
                 value = note, onValueChange = { note = it; store.updateCall(c.id) { r -> r.copy(note = it) } },
                 modifier = Modifier.fillMaxWidth().testTag("note"), minLines = 3,
-                placeholder = { Text("What did they say? Who did they claim to be? Did they ask for money?", style = Type.body, color = p.inkFaint) },
+                placeholder = { Text(Str.t(R.string.what_did_they_say_who_did), style = Type.body, color = p.inkFaint) },
                 textStyle = Type.body.copy(color = p.ink), shape = RoundedCornerShape(18.dp),
                 colors = OutlinedTextFieldDefaults.colors(focusedBorderColor = p.accent, unfocusedBorderColor = p.line, focusedContainerColor = p.surface, unfocusedContainerColor = p.surface),
             )
 
             ActSection(c, s, platform, nav)
 
-            SectionLabel("Proof it hasn't been changed")
+            SectionLabel(Str.t(R.string.proof_it_hasnt_been_changed))
             CalmCard(Modifier.fillMaxWidth()) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Icon(Icons.Outlined.Fingerprint, null, tint = p.accent, modifier = Modifier.size(26.dp))
                     Spacer(Modifier.width(10.dp))
-                    Text("Fingerprint (SHA-256)", style = Type.bodyMedium, color = p.ink)
+                    Text(Str.t(R.string.fingerprint_sha_256), style = Type.bodyMedium, color = p.ink)
                 }
                 Gap(8.dp)
                 Text(Format.fingerprint(c.sha256), style = Type.mono, color = p.inkSoft, modifier = Modifier.testTag("sha"))
                 Gap(8.dp)
-                Text("Taken when the call was kept. If even one second of the recording were changed, this would be completely different.", style = Type.small, color = p.inkFaint)
+                Text(Str.t(R.string.taken_when_the_call_was_kept), style = Type.small, color = p.inkFaint)
                 Gap(14.dp)
                 when (verify) {
-                    true -> ResultBanner(true, "Unchanged since it was kept")
-                    false -> ResultBanner(false, "This recording doesn't match its fingerprint")
-                    null -> SecondaryButton(if (checking) "Checking…" else "Check it now", Modifier.fillMaxWidth(), icon = Icons.Outlined.CheckCircle) {
+                    true -> ResultBanner(true, Str.t(R.string.unchanged_since_it_was_kept))
+                    false -> ResultBanner(false, Str.t(R.string.this_recording_doesnt_match_its_fingerprint))
+                    null -> SecondaryButton(if (checking) Str.t(R.string.checking) else Str.t(R.string.check_it_now), Modifier.fillMaxWidth(), icon = Icons.Outlined.CheckCircle) {
                         if (!checking) { checking = true; platform.verify(c) { verify = it ?: false; checking = false } }
                     }
                 }
             }
 
-            SectionLabel("Details")
+            SectionLabel(Str.t(R.string.details))
             CalmCard(Modifier.fillMaxWidth()) {
-                Fact("Call started", Format.exact(c.time))
-                Fact("Length", Format.duration(c.durationMs))
-                Fact("Number", c.number.ifBlank { "Hidden" })
-                Fact("Saved contact", if (c.known) "Yes" else "No")
-                Fact("Recorded by", c.source.label + if (c.capture.isNotBlank() && c.capture != c.source.label) " (${c.capture})" else "")
-                Fact("Kept on", Format.exact(c.addedAt))
-                if (c.original.isNotBlank()) Fact("Original file", c.original)
-                Fact("Size", Format.size(c.size), last = true)
+                Fact(Str.t(R.string.call_started), Format.exact(c.time))
+                Fact(Str.t(R.string.length), Format.duration(c.durationMs))
+                Fact(Str.t(R.string.number), c.number.ifBlank { Str.t(R.string.hidden) })
+                Fact(Str.t(R.string.saved_contact), if (c.known) Str.t(R.string.yes) else Str.t(R.string.no))
+                Fact(Str.t(R.string.recorded_by), c.source.label + if (c.capture.isNotBlank() && c.capture != Str.inEnglish { c.source.label }) " (${Shown.capture(c.capture)})" else "")
+                Fact(Str.t(R.string.kept_on), Format.exact(c.addedAt))
+                if (c.original.isNotBlank()) Fact(Str.t(R.string.original_file), c.original)
+                Fact(Str.t(R.string.size), Format.size(c.size), last = true)
             }
 
             if (c.number.isNotBlank() && !c.known) {
                 Gap(18.dp)
-                Text("Don't ring this number back. If you need to check, call the organisation on a number you trust, like the one on your bank card.", style = Type.small, color = p.inkSoft)
+                Text(Str.t(R.string.dont_ring_this_number_back_if), style = Type.small, color = p.inkSoft)
             }
             Gap(22.dp)
-            TextButtonCalm("Delete this recording", Modifier.fillMaxWidth().testTag("delete"), color = p.danger) {
+            TextButtonCalm(Str.t(R.string.delete_this_recording), Modifier.fillMaxWidth().testTag("delete"), color = p.danger) {
                 askDelete = if (c.evidence || c.scam) 1 else if (s.hasPin) 2 else 3
             }
             Gap(18.dp)
@@ -168,22 +171,22 @@ fun DetailScreen(store: Store, platform: Platform, nav: Nav, id: Long) {
         }
     }
 
-    val gone = { platform.deleteCall(c); askDelete = 0; nav.back(); platform.toast("Recording deleted") }
+    val gone = { platform.deleteCall(c); askDelete = 0; nav.back(); platform.toast(Str.t(R.string.recording_deleted)) }
     when (askDelete) {
         1 -> AlertDialog(
             onDismissRequest = { askDelete = 0 }, containerColor = p.surface,
-            title = { Text("This is evidence", style = Type.heading, color = p.ink) },
-            text = { Text("You marked this call as a scam or as evidence. Once it's deleted it can't be got back, and the police or your bank won't be able to hear it.", style = Type.body, color = p.inkSoft) },
-            confirmButton = { TextButtonCalm("Delete anyway", color = p.danger) { askDelete = if (s.hasPin) 2 else 3 } },
-            dismissButton = { TextButtonCalm("Keep it", color = p.ink) { askDelete = 0 } },
+            title = { Text(Str.t(R.string.this_is_evidence), style = Type.heading, color = p.ink) },
+            text = { Text(Str.t(R.string.you_marked_this_call_as_a), style = Type.body, color = p.inkSoft) },
+            confirmButton = { TextButtonCalm(Str.t(R.string.delete_anyway), color = p.danger) { askDelete = if (s.hasPin) 2 else 3 } },
+            dismissButton = { TextButtonCalm(Str.t(R.string.keep_it), color = p.ink) { askDelete = 0 } },
         )
         2 -> PinConfirmDialog(s.pinLength, check = { Pin.check(it, s.pinSalt, s.pinHash) }, onCancel = { askDelete = 0 }, onOk = gone)
         3 -> AlertDialog(
             onDismissRequest = { askDelete = 0 }, containerColor = p.surface,
-            title = { Text("Delete this recording?", style = Type.heading, color = p.ink) },
-            text = { Text("It can't be got back afterwards.", style = Type.body, color = p.inkSoft) },
-            confirmButton = { TextButtonCalm("Delete", color = p.danger) { gone() } },
-            dismissButton = { TextButtonCalm("Keep it", color = p.ink) { askDelete = 0 } },
+            title = { Text(Str.t(R.string.delete_this_recording_2), style = Type.heading, color = p.ink) },
+            text = { Text(Str.t(R.string.it_cant_be_got_back_afterwards), style = Type.body, color = p.inkSoft) },
+            confirmButton = { TextButtonCalm(Str.t(R.string.delete), color = p.danger) { gone() } },
+            dismissButton = { TextButtonCalm(Str.t(R.string.keep_it), color = p.ink) { askDelete = 0 } },
         )
     }
 }
@@ -192,7 +195,7 @@ fun DetailScreen(store: Store, platform: Platform, nav: Nav, id: Long) {
 private fun Fact(label: String, value: String, last: Boolean = false) {
     val p = LocalPalette.current
     Column(Modifier.fillMaxWidth().padding(bottom = if (last) 0.dp else 12.dp)) {
-        Text(label.uppercase(), style = Type.label.copy(fontSize = Type.label.fontSize * 0.92f), color = p.inkFaint)
+        Text(label.uppercase(Str.locale()), style = Type.label.copy(fontSize = Type.label.fontSize * 0.92f), color = p.inkFaint)
         Text(value, style = Type.body, color = p.ink)
     }
 }
@@ -252,14 +255,14 @@ fun Player(c: CallRecord, platform: Platform, seek: androidx.compose.runtime.Mut
         loading = true
         platform.audioFor(c) { path ->
             loading = false
-            if (path == null) { platform.toast("Couldn't open this recording"); return@audioFor }
+            if (path == null) { platform.toast(Str.t(R.string.couldnt_open_this_recording)); return@audioFor }
             runCatching {
                 mp.setDataSource(path); mp.prepare()
                 length = mp.duration.takeIf { it > 0 } ?: length
                 mp.setOnCompletionListener { playing = false; pos = 0 }
                 seek?.let { if (it.longValue >= 0) { mp.seekTo(it.longValue.toInt()); pos = it.longValue.toInt(); it.longValue = -1 } }
                 ready = true; mp.start(); playing = true; onPlayed()
-            }.onFailure { platform.toast("Couldn't play this recording") }
+            }.onFailure { platform.toast(Str.t(R.string.couldnt_play_this_recording)) }
         }
     }
     // A tap on a transcript line jumps here.
@@ -281,17 +284,17 @@ fun Player(c: CallRecord, platform: Platform, seek: androidx.compose.runtime.Mut
         }
         Gap(8.dp)
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly, verticalAlignment = Alignment.CenterVertically) {
-            RoundKey(Icons.Outlined.Replay10, "Back 10 seconds", 60.dp) { if (ready) runCatching { mp.seekTo((mp.currentPosition - 10_000).coerceAtLeast(0)); pos = mp.currentPosition } }
+            RoundKey(Icons.Outlined.Replay10, Str.t(R.string.back_10_seconds), 60.dp) { if (ready) runCatching { mp.seekTo((mp.currentPosition - 10_000).coerceAtLeast(0)); pos = mp.currentPosition } }
             Box(
                 Modifier.size(84.dp).clip(CircleShape).background(p.accent).testTag("play")
                     .clickable { if (playing) { runCatching { mp.pause() }; playing = false } else play() },
                 contentAlignment = Alignment.Center,
             ) {
-                Icon(if (playing) Icons.Filled.Pause else Icons.Filled.PlayArrow, if (playing) "Pause" else "Play", tint = p.onInk.takeIf { !p.dark } ?: Color(0xFF0C1220), modifier = Modifier.size(46.dp))
+                Icon(if (playing) Icons.Filled.Pause else Icons.Filled.PlayArrow, if (playing) Str.t(R.string.pause) else Str.t(R.string.play), tint = p.onInk.takeIf { !p.dark } ?: Color(0xFF0C1220), modifier = Modifier.size(46.dp))
             }
-            RoundKey(Icons.Outlined.Forward10, "Forward 10 seconds", 60.dp) { if (ready) runCatching { mp.seekTo((mp.currentPosition + 10_000).coerceAtMost(length)); pos = mp.currentPosition } }
+            RoundKey(Icons.Outlined.Forward10, Str.t(R.string.forward_10_seconds), 60.dp) { if (ready) runCatching { mp.seekTo((mp.currentPosition + 10_000).coerceAtMost(length)); pos = mp.currentPosition } }
         }
-        if (loading) { Gap(8.dp); Text("Unlocking…", style = Type.small, color = p.inkFaint, modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Center) }
+        if (loading) { Gap(8.dp); Text(Str.t(R.string.unlocking), style = Type.small, color = p.inkFaint, modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Center) }
     }
 }
 
@@ -311,10 +314,10 @@ fun PinConfirmDialog(length: Int, check: (String) -> Boolean, onCancel: () -> Un
     var wrong by remember { mutableStateOf(false) }
     AlertDialog(
         onDismissRequest = onCancel, containerColor = p.surface,
-        title = { Text("Enter your PIN to delete", style = Type.heading, color = p.ink) },
+        title = { Text(Str.t(R.string.enter_your_pin_to_delete), style = Type.heading, color = p.ink) },
         text = {
             Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
-                Text(if (wrong) "That PIN isn't right. Try again." else "This keeps recordings safe from being deleted by someone else.", style = Type.small, color = if (wrong) p.danger else p.inkSoft, textAlign = TextAlign.Center)
+                Text(if (wrong) Str.t(R.string.that_pin_isnt_right_try_again) else Str.t(R.string.this_keeps_recordings_safe_from_being), style = Type.small, color = if (wrong) p.danger else p.inkSoft, textAlign = TextAlign.Center)
                 Gap(16.dp)
                 PinDots(entry.length, length)
                 Gap(16.dp)
@@ -325,6 +328,6 @@ fun PinConfirmDialog(length: Int, check: (String) -> Boolean, onCancel: () -> Un
                 }, onBack = { entry = entry.dropLast(1) })
             }
         },
-        confirmButton = { TextButtonCalm("Cancel", color = p.ink, onClick = onCancel) },
+        confirmButton = { TextButtonCalm(Str.t(R.string.cancel), color = p.ink, onClick = onCancel) },
     )
 }

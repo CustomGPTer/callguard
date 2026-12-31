@@ -3,6 +3,7 @@
 // Forks must keep the torusapps.com credit. See NOTICE.
 package uk.jj.callguard.ui
 
+import uk.jj.callguard.Str
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -44,9 +45,9 @@ fun DrawScope.drawPartial(path: Path, fraction: Float, brush: Brush, width: Floa
 
 /** icon key to (foreground drawable, background colours, name). */
 val iconRes = mapOf(
-    "shield" to Triple(R.drawable.ic_fg_shield, listOf(Color(0xFF06350C), Color(0xFF04290A), Color(0xFF021805)), "Shield"),
-    "wave" to Triple(R.drawable.ic_fg_wave, listOf(Color(0xFF3FB6A8), Color(0xFF2A8E9E), Color(0xFF1E6688)), "Wave"),
-    "notes" to Triple(R.drawable.ic_fg_notes, listOf(Color(0xFFF2C46B), Color(0xFFE3A447), Color(0xFFCC8434)), "Notes"),
+    "shield" to Triple(R.drawable.ic_fg_shield, listOf(Color(0xFF06350C), Color(0xFF04290A), Color(0xFF021805)), R.string.icon_shield),
+    "wave" to Triple(R.drawable.ic_fg_wave, listOf(Color(0xFF3FB6A8), Color(0xFF2A8E9E), Color(0xFF1E6688)), R.string.icon_wave),
+    "notes" to Triple(R.drawable.ic_fg_notes, listOf(Color(0xFFF2C46B), Color(0xFFE3A447), Color(0xFFCC8434)), R.string.icon_notes),
 )
 
 /** The CallGuard shield from the app icon (metal shield, green phone and tick), on a see-through background. */
@@ -66,6 +67,6 @@ fun LauncherIconPreview(icon: String, size: Dp) {
     if (icon !in iconRes.keys || icon == "shield") { BrandIcon(Modifier.size(size), RoundedCornerShape(size * 0.3f)); return }
     val (res, bg, name) = iconRes.getValue(icon)
     Box(Modifier.size(size).clip(RoundedCornerShape(size * 0.3f)).background(Brush.linearGradient(bg)), contentAlignment = Alignment.Center) {
-        Image(painterResource(res), name, Modifier.size(size * 1.5f))
+        Image(painterResource(res), Str.t(name), Modifier.size(size * 1.5f))
     }
 }
