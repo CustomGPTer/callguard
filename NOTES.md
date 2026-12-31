@@ -1,8 +1,7 @@
-CallGuard 1.0.4
+CallGuard 1.0.5
 
 New
-- CallGuard is now open source under the GNU GPL version 3. Anyone can read the code, check what it does and build it themselves: github.com/CustomGPTer/callguard
-- Settings > About has an "Open source (GPL-3.0)" row that opens the source code and licence, and a credit line.
-- Each release is now checked automatically against the published source, file for file.
+- Now in eleven languages: English, French, Spanish, German, Italian, Portuguese (Brazil), Russian, Turkish, Hindi, Indonesian and Simplified Chinese.
+- CallGuard follows your phone's language, or pick one in Settings > Language.
 
 Nothing else has changed. Install over your current CallGuard to keep everything.
