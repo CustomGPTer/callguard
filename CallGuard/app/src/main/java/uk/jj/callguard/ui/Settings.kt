@@ -35,6 +35,7 @@ import androidx.compose.material.icons.outlined.FolderOpen
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.Language
 import androidx.compose.material.icons.outlined.Lock
+import androidx.compose.material.icons.outlined.MenuBook
 import androidx.compose.material.icons.outlined.Mic
 import androidx.compose.material.icons.outlined.Palette
 import androidx.compose.material.icons.outlined.Policy
@@ -95,6 +96,8 @@ fun SettingsScreen(store: Store, platform: Platform, nav: Nav, health: Health, s
                     Divider()
                     ListRow(Icons.Outlined.VolumeUp, Str.t(R.string.turn_the_speaker_on), Str.t(R.string.so_callguards_recorder_catches_the_caller), trailing = { CalmSwitch(s.autoSpeaker) { on -> store.updateSettings { it.copy(autoSpeaker = on) } } })
                 }
+                Divider()
+                ListRow(Icons.Outlined.MenuBook, Str.t(R.string.guide_title), Str.t(R.string.guide_card_text), onClick = { nav.go(Route.Guide) })
             }
             Group(Str.t(R.string.evidence)) {
                 ListRow(Icons.Outlined.Notes, Str.t(R.string.write_down_what_was_said), Str.t(R.string.on_this_phone_so_you_can), trailing = { CalmSwitch(s.writeDown) { on -> store.updateSettings { it.copy(writeDown = on) }; if (on) platform.writeDownAgain(null) } })
@@ -218,7 +221,10 @@ fun FixScreen(store: Store, platform: Platform, nav: Nav, health: Health, refres
                     Fix.CAPTURE -> CalmCard(Modifier.fillMaxWidth()) {
                         Text(pr.detail, style = Type.body, color = p.ink)
                         Gap(10.dp)
-                        Text(Str.t(R.string.things_to_try_make_sure_no), style = Type.small, color = p.inkSoft)
+                        if (Shown.oneSide(s.captureProblem)) {
+                            Gap(4.dp)
+                            PrimaryButton(Str.t(R.string.how_to_get_both_voices), Modifier.fillMaxWidth().testTag("voices")) { nav.go(Route.GuidePart(0)) }
+                        } else Text(Str.t(R.string.things_to_try_make_sure_no), style = Type.small, color = p.inkSoft)
                         Gap(12.dp)
                         SecondaryButton(Str.t(R.string.got_it), Modifier.fillMaxWidth()) { store.updateSettings { it.copy(captureProblem = "") } }
                     }
@@ -246,6 +252,10 @@ fun CaptureScreen(store: Store, platform: Platform, nav: Nav, health: Health, re
             RuleChoice(s.rule) { r -> store.updateSettings { it.copy(rule = r) } }
             SectionLabel(Str.t(R.string.recorders))
             BigToggle(Icons.Outlined.Mic, Str.t(R.string.callguards_own_recorder_recommended), Str.t(R.string.records_through_the_microphone_with_the), s.useBuiltIn, p.accent) { on -> store.updateSettings { it.copy(useBuiltIn = on) } }
+            if (s.useBuiltIn) {
+                Gap(12.dp)
+                HeadsetNote()
+            }
             Gap(12.dp)
             RecorderCards(s, store, health, platform)
             Gap(16.dp)

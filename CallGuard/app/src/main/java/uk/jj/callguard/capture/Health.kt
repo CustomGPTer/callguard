@@ -36,7 +36,7 @@ data class Health(
         if (!s.useBuiltIn && !s.usePhoneRecorder) add(Problem(Str.t(R.string.recording_is_switched_off), Str.t(R.string.neither_recorder_is_on_so_no), Fix.PHONE_RECORDER))
         if (missing(s).isNotEmpty()) add(Problem(Str.t(R.string.callguard_needs_your_permission), Str.f(R.string.some_things_callguard_needs_are_switched, missing(s).joinToString { friendly(it) }), Fix.PERMISSIONS))
         if (s.useBuiltIn && !keeperOn) add(Problem(Str.t(R.string.the_call_keeper_is_off), Str.f(R.string.turn_on_in_your_phones_accessibility, Str.phone(R.string.guard_service_label)), Fix.KEEPER))
-        if (s.useBuiltIn && s.captureProblem.isNotBlank()) add(Problem(Str.t(R.string.the_last_call_wasnt_recorded_properly), Shown.message(s.captureProblem), Fix.CAPTURE))
+        if (s.useBuiltIn && s.captureProblem.isNotBlank()) add(Problem(Str.t(if (Shown.oneSide(s.captureProblem)) R.string.only_your_side else R.string.the_last_call_wasnt_recorded_properly), Shown.message(s.captureProblem), Fix.CAPTURE))
         if (s.usePhoneRecorder && !s.useBuiltIn && !s.phoneRecorderConfirmed) add(Problem(Str.t(R.string.phones_call_recording_not_confirmed), Str.t(R.string.switch_on_automatic_call_recording_in), Fix.PHONE_RECORDER))
     }
 

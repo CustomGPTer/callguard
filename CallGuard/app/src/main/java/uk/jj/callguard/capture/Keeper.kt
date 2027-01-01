@@ -18,6 +18,7 @@ import uk.jj.callguard.data.Direction
 import uk.jj.callguard.data.Settings
 import uk.jj.callguard.data.Source
 import uk.jj.callguard.logic.FileNames
+import uk.jj.callguard.logic.Heard
 import uk.jj.callguard.logic.Rules
 import java.io.File
 
@@ -50,14 +51,16 @@ object Keeper {
             val store = app(context).store
             // The phone's own recorder already brought this call in (both recorders on): its copy is the clearer one.
             if (store.calls.value.any { it.source == Source.PHONE && sameCall(it.time, live.started, it.number, num) }) return null
+            val side = when { !live.wanted -> null; live.heard == Heard.OFF -> Shown.ONE_SIDE; live.heard == Heard.HEADSET -> Shown.ONE_SIDE_HEADSET; else -> null }
             if (live.silent) problem(context, Shown.SILENCE)
+            else if (side != null) problem(context, side)
             else if (s.captureProblem.isNotBlank()) store.updateSettings { it.copy(captureProblem = "") }
             val put = f.inputStream().use { app(context).vault.put(it) }
             val rec = CallRecord(
                 id = store.nextId(), time = live.started, durationMs = match?.durationMs?.takeIf { it > 0 } ?: length,
                 number = num, name = match?.name ?: contact.orEmpty(), known = known, direction = match?.direction ?: Direction.UNKNOWN,
                 source = Source.BUILTIN, file = put.file, sha256 = put.sha256, size = put.size, original = f.name,
-                mime = "audio/mp4", addedAt = System.currentTimeMillis(), capture = live.capture + if (live.silent) Shown.SILENT else "",
+                mime = "audio/mp4", addedAt = System.currentTimeMillis(), capture = live.capture,
             )
             store.addCall(rec)
             uk.jj.callguard.speech.CallJobs.now(context)
@@ -173,7 +176,7 @@ object Keeper {
             // With both recorders on, CallGuard's own copy of the same call is dropped for the phone's clearer one,
             // unless the person has already marked it or written a note on it.
             store.calls.value.filter { it.source == Source.BUILTIN && !it.scam && !it.evidence && it.note.isBlank() && sameCall(it.time, start, it.number, number) }
-                .forEach { delete(context, it) }
+                .forEach { delete(context, it); if (Shown.oneSide(s.captureProblem)) problem(context, "") }
             added++
         }
         store.markSeen(passed)

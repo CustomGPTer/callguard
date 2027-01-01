@@ -178,6 +178,7 @@ class ScreensTest {
         repeat(3) { compose.onNodeWithTag("next").performClick(); settle(400) }
         shot("23_setup_allow")
         compose.onNodeWithTag("next").performClick(); shot("24_setup_recorder")
+        compose.onNodeWithTag("next").performClick(); shot("24b_setup_voices")
         compose.onNodeWithTag("next").performClick(); shot("25_setup_rule")
         compose.onNodeWithTag("next").performClick(); shot("27_setup_done")
         compose.onNodeWithTag("next").performClick(); settle()
@@ -222,6 +223,15 @@ class ScreensTest {
         show(store(simple = false, theme = ThemeMode.DARK), nav)
         nav.tab = 1; shot("38_evidence_dark")
         nav.go(Route.Detail(1)); shot("39_detail_dark")
+    }
+
+    @Test fun guideAndOneSide() {
+        val nav = Nav()
+        val s = store(withCalls = false)
+        s.addCall(CallRecord(9, now - 1 * H, 95_000, "02079460000", direction = Direction.OUT, source = Source.BUILTIN, file = "a", sha256 = "9f2c4be1", size = 900_000, heard = true, capture = "Phone voice, speaker off"))
+        show(s, nav)
+        nav.go(Route.GuidePart(0)); shot("43_guide_voices")
+        nav.back(); nav.go(Route.Detail(9)); settle(); compose.onNodeWithTag("one-side").assertExists(); shot("44_one_side")
     }
 
     @Test fun backupScreen() {

@@ -35,6 +35,7 @@ import androidx.compose.material.icons.automirrored.outlined.CallMade
 import androidx.compose.material.icons.automirrored.outlined.CallReceived
 import androidx.compose.material.icons.outlined.Call
 import androidx.compose.material.icons.outlined.Lock
+import androidx.compose.material.icons.outlined.MenuBook
 import androidx.compose.material.icons.outlined.Fingerprint
 import androidx.compose.material.icons.outlined.Report
 import androidx.compose.material.icons.outlined.Settings
@@ -208,6 +209,7 @@ fun SimpleHome(store: Store, platform: Platform, nav: Nav, health: Health) {
             }
         }
         item { StatusHero(s, health) { nav.go(Route.Fix) } }
+        if (!s.guideSeen) item { Gap(14.dp); GuideCard(store, nav) }
         item {
             Gap(14.dp)
             ScamHelpCard(platform, nav)
@@ -216,6 +218,11 @@ fun SimpleHome(store: Store, platform: Platform, nav: Nav, health: Health) {
         if (calls.isEmpty()) item { EmptyCalls(s) }
         items(calls, key = { it.id }) { c -> CallRow(c, now, s.myWords) { nav.go(Route.Detail(c.id)) } }
         item {
+            if (s.guideSeen) {
+                Gap(6.dp)
+                SecondaryButton(Str.t(R.string.guide_read), Modifier.fillMaxWidth().testTag("guide"), icon = Icons.Outlined.MenuBook) { nav.go(Route.Guide) }
+                Gap(8.dp)
+            }
             Gap(10.dp)
             Text(Str.t(R.string.everything_stays_locked_on_this_phone),
                 style = Type.small, color = p.inkFaint, modifier = Modifier.padding(horizontal = 6.dp))
@@ -259,6 +266,7 @@ fun CallsTab(store: Store, platform: Platform, nav: Nav, health: Health) {
             }
         }
         item { StatusHero(s, health) { nav.go(Route.Fix) } }
+        if (!s.guideSeen) item { Gap(14.dp); GuideCard(store, nav) }
         if (calls.isEmpty()) { item { Gap(14.dp); EmptyCalls(s) } }
         for ((day, list) in groups) {
             item(key = "h$day") { SectionLabel(day) }

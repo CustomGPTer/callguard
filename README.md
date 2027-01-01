@@ -40,10 +40,11 @@ CallGuard silently keeps a locked copy of calls from scammers and fraudsters, fo
 ### Keeping calls
 
 - **Silent:** No beep, no tone, no message. The caller can't tell.
-- **Its own recorder, on every phone:** Records through the microphone and turns the speaker on for you, so the caller is caught clearly. Many phones' own recorders, including newer Samsung and Pixel phones, now announce the recording; CallGuard never does.
+- **Its own recorder, on every phone:** Records through the microphone and turns the speaker on for you, on calls you take and calls you make. It checks the speaker really came on and tries again if it didn't. Many phones' own recorders, including newer Samsung and Pixel phones, now announce the recording; CallGuard never does.
+- **Not through earphones or Bluetooth:** CallGuard can't hear the other person through earphones, a headset, a car kit or Bluetooth hearing aids. Take the call on the phone's own speaker.
 - **Family calls stay private:** With "numbers not in my contacts", calls from saved contacts aren't recorded at all.
 - **You choose which calls:** Numbers not in your contacts, every call, or only when you ask.
-- **Tells you if something's wrong:** If a call couldn't be recorded, or came out silent, the home screen says so and how to fix it.
+- **Tells you if something's wrong:** If a call couldn't be recorded, came out silent or may only have your side of it, CallGuard says so and how to fix it.
 - **Earlier recordings:** Can bring in call recordings already on the phone, from before CallGuard was set up.
 
 ### Spotting scams
@@ -62,6 +63,7 @@ CallGuard silently keeps a locked copy of calls from scammers and fraudsters, fo
 
 ### Made for everyone
 
+- **Built-in user guide:** Six short parts with pictures: how to get both voices, how to test it on your phone, and what to do if something isn't right. Also at [torusapps.com/callguard/guide](https://torusapps.com/callguard/guide/).
 - **Simple layout:** One calm screen with big buttons and three writing sizes. Tabs and extra options are there if you want them.
 - **Light or dark:** Follows your phone, or choose.
 - **Backups:** Password-locked backups of every call, saved anywhere you like, including Google Drive, with an optional automatic daily copy.

@@ -86,6 +86,8 @@ data class Settings(
     val backupLastError: String = "",
     /** Set when CallGuard's own recorder couldn't record a call properly; cleared by the next good recording. */
     val captureProblem: String = "",
+    /** The guide has been opened, or put off, so the home screen stops offering it. */
+    val guideSeen: Boolean = false,
     /** Settings layout version, for one-off changes when the app is updated. */
     val schema: Int = 2,
 ) {
@@ -107,7 +109,7 @@ data class Settings(
         put("trusted", JSONArray().apply { trusted.forEach { put(it.toJson()) } })
         put("backupKey", backupKey); put("backupSalt", backupSalt); put("backupAuto", backupAuto); put("backupFolderUri", backupFolderUri)
         put("backupFolderName", backupFolderName); put("backupLastAt", backupLastAt); put("backupLastError", backupLastError)
-        put("captureProblem", captureProblem); put("schema", schema)
+        put("captureProblem", captureProblem); put("guideSeen", guideSeen); put("schema", schema)
     }
 
     companion object {
@@ -131,7 +133,7 @@ data class Settings(
                 backupKey = o.optString("backupKey"), backupSalt = o.optString("backupSalt"), backupAuto = o.optBoolean("backupAuto"),
                 backupFolderUri = o.optString("backupFolderUri"), backupFolderName = o.optString("backupFolderName"),
                 backupLastAt = o.optLong("backupLastAt"), backupLastError = o.optString("backupLastError"),
-                captureProblem = o.optString("captureProblem"),
+                captureProblem = o.optString("captureProblem"), guideSeen = o.optBoolean("guideSeen"),
             ))
         }
 

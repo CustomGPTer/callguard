@@ -24,6 +24,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Balance
 import androidx.compose.material.icons.outlined.Call
 import androidx.compose.material.icons.outlined.Lightbulb
+import androidx.compose.material.icons.outlined.MenuBook
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -76,6 +77,7 @@ fun HelpScreen(platform: Platform, nav: Nav, showBar: Boolean) {
                 }
             }
             Gap(8.dp)
+            ListRow(Icons.Outlined.MenuBook, Str.t(R.string.guide_title), Str.t(R.string.guide_card_text), onClick = { nav.go(Route.Guide) })
             ListRow(Icons.Outlined.Lightbulb, Str.t(R.string.signs_of_a_scam_call), Str.t(R.string.what_scammers_say_and_do), onClick = { nav.go(Route.Signs) })
             ListRow(Icons.Outlined.Balance, Str.t(R.string.recording_calls_your_rights), Str.t(R.string.the_general_position_in_the_uk), onClick = { nav.go(Route.Rights) })
             Gap(20.dp)

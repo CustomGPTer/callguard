@@ -17,13 +17,18 @@ import android.os.Build
 import android.os.Handler
 import android.os.Looper
 import android.provider.Settings
+import android.telecom.TelecomManager
 import android.telephony.PhoneStateListener
 import android.telephony.TelephonyCallback
 import android.telephony.TelephonyManager
 import android.view.accessibility.AccessibilityEvent
 import android.view.accessibility.AccessibilityNodeInfo
 import uk.jj.callguard.data.RecordRule
+import uk.jj.callguard.logic.Output
 import uk.jj.callguard.logic.Rules
+import uk.jj.callguard.logic.SpeakerButton
+import uk.jj.callguard.logic.SpeakerPress
+import uk.jj.callguard.logic.SpeakerRule
 
 /**
  * The call keeper. Android only lets an app record calls from the background through an accessibility
@@ -35,7 +40,11 @@ class GuardService : AccessibilityService() {
     private val main = Handler(Looper.getMainLooper())
     private var lastState = TelephonyManager.CALL_STATE_IDLE
     private var number = ""
-    private var speakerUntil = 0L
+    private val press = SpeakerPress()
+    private var lookedAt = 0L
+    private var broughtUp = false
+    /** A number was rung that the phone hasn't named yet, so the speaker is waiting to hear who it is. */
+    private var awaitingNumber = false
     private var callback: Any? = null
     private var numberListener: PhoneStateListener? = null
     private val tracker = uk.jj.callguard.logic.CallTracker()
@@ -56,7 +65,7 @@ class GuardService : AccessibilityService() {
     override fun onInterrupt() {}
 
     override fun onAccessibilityEvent(event: AccessibilityEvent?) {
-        if (System.currentTimeMillis() < speakerUntil) trySpeaker()
+        if (press.active && System.currentTimeMillis() - lookedAt > 250) lookAtSpeaker()
     }
 
     // ---- Call state ------------------------------------------------------------------------
@@ -77,8 +86,14 @@ class GuardService : AccessibilityService() {
                     val l = object : PhoneStateListener() {
                         @Deprecated("Deprecated in Java")
                         override fun onCallStateChanged(state: Int, phoneNumber: String?) {
+                            if (phoneNumber.isNullOrBlank()) return
                             // A second call waiting doesn't replace the number of the call being recorded.
-                            if (!phoneNumber.isNullOrBlank() && state == TelephonyManager.CALL_STATE_RINGING && !tracker.inCall) number = phoneNumber
+                            if (state == TelephonyManager.CALL_STATE_RINGING && !tracker.inCall) number = phoneNumber
+                            // A call the person makes is only named once it is being dialled.
+                            if (state == TelephonyManager.CALL_STATE_OFFHOOK && number.isBlank() && !tracker.incoming) {
+                                number = phoneNumber
+                                if (awaitingNumber) speakerIfWanted()
+                            }
                         }
                     }
                     @Suppress("DEPRECATION") tm.listen(l, PhoneStateListener.LISTEN_CALL_STATE); numberListener = l
@@ -116,28 +131,24 @@ class GuardService : AccessibilityService() {
         lastState = state
         when (tracker.on(state, CallCapture.recording)) {
             // The number listener can report a moment after the state change.
-            uk.jj.callguard.logic.CallTracker.Event.CONNECTED -> { val incoming = tracker.incoming; main.postDelayed({ connected(incoming) }, 400) }
+            uk.jj.callguard.logic.CallTracker.Event.CONNECTED -> main.postDelayed({ connected() }, 400)
             // Every call has ended, including when the last state was a second call ringing.
             uk.jj.callguard.logic.CallTracker.Event.ENDED -> ended()
             uk.jj.callguard.logic.CallTracker.Event.NONE -> if (state == TelephonyManager.CALL_STATE_IDLE) number = ""
         }
     }
 
-    private fun connected(incoming: Boolean) {
+    private fun connected() {
         if (lastState != TelephonyManager.CALL_STATE_OFFHOOK) return   // ended within the short wait
         val s = Keeper.settings(this)
         CallCapture.askedToKeep = false
         if (!s.onboarded || !s.useBuiltIn) return
         // With "numbers not in my contacts", a call from a saved contact is never recorded at all.
-        val known = number.isNotBlank() && CallLogs.contactName(this, number) != null
-        if (s.rule == RecordRule.UNKNOWN && known) return
+        // The same goes for a call made to one.
+        if (s.rule == RecordRule.UNKNOWN && known()) return
         if (Rules.startOnConnect(s.rule)) {
             RecordService.start(this)
-            // Speaker on only when the call is one we mean to keep: an incoming stranger, or every call. An outgoing call
-            // can't be checked against contacts until it ends, so it is recorded without changing how you hear it.
-            val speaker = s.autoSpeaker && (s.rule == RecordRule.ALL || incoming)
-            if (CallCapture.start(this, speaker)) { if (speaker) pressSpeaker() }
-            else Keeper.problem(this, Shown.MIC_BUSY)
+            if (CallCapture.start(this)) speakerIfWanted() else Keeper.problem(this, Shown.MIC_BUSY)
         } else if (s.rule == RecordRule.MANUAL) {
             getSystemService(NotificationManager::class.java)?.notify(
                 CallCapture.NOTICE_ID + 1,
@@ -150,7 +161,8 @@ class GuardService : AccessibilityService() {
         val ended = System.currentTimeMillis()
         val callNumber = number
         number = ""
-        speakerUntil = 0
+        press.stop(); awaitingNumber = false
+        main.removeCallbacks(looker); main.removeCallbacks(nameless)
         val asked = CallCapture.askedToKeep
         CallCapture.askedToKeep = false
         val live = CallCapture.stop()
@@ -171,43 +183,85 @@ class GuardService : AccessibilityService() {
 
     // ---- Speaker -------------------------------------------------------------------------
 
-    /** Turns the speaker on for the current call, trying for a few seconds while the call screen appears. */
-    fun pressSpeaker() {
-        speakerUntil = System.currentTimeMillis() + 8_000
-        if (Build.VERSION.SDK_INT < 31) runCatching { speakerOn(getSystemService(AudioManager::class.java)) }
-        main.postDelayed({ trySpeaker() }, 600)
-        main.postDelayed({ trySpeaker() }, 1_800)
-    }
+    private fun known() = number.isNotBlank() && CallLogs.contactName(this, number) != null
 
-    @Suppress("DEPRECATION")
-    private fun speakerOn(am: AudioManager?) { am?.isSpeakerphoneOn = true }
-
-    private fun trySpeaker() {
-        val roots = runCatching { windows.mapNotNull { it.root } }.getOrDefault(emptyList()) + listOfNotNull(runCatching { rootInActiveWindow }.getOrNull())
-        for (root in roots) {
-            val pkg = root.packageName?.toString().orEmpty().lowercase()
-            if (!(pkg.contains("incallui") || pkg.contains("dialer") || pkg.contains("telecom") || pkg.contains("phone") || pkg.contains("contacts"))) continue
-            val node = findSpeaker(root) ?: continue
-            if (speakerAlreadyOn(node)) { speakerUntil = 0; return }
-            var target: AccessibilityNodeInfo? = node
-            while (target != null && !target.isClickable) target = target.parent
-            if (target?.performAction(AccessibilityNodeInfo.ACTION_CLICK) == true) { speakerUntil = 0; return }
+    /** Turns the speaker on if the call being recorded is one CallGuard means to keep. */
+    fun speakerIfWanted(waited: Boolean = false) {
+        main.removeCallbacks(nameless)
+        val live = CallCapture.live ?: return
+        val s = Keeper.settings(this)
+        val incoming = tracker.incoming
+        when (SpeakerRule.want(s.autoSpeaker, s.rule, incoming, number, known(), Sound.emergency(this, number), waited)) {
+            SpeakerRule.Want.YES -> { awaitingNumber = false; live.wanted = true; pressSpeaker() }
+            SpeakerRule.Want.NO -> { awaitingNumber = false; live.wanted = false }
+            // If the phone never says who was rung, the call stays as it is and is marked as maybe one-sided.
+            SpeakerRule.Want.WHEN_KNOWN -> { awaitingNumber = true; live.wanted = true; if (!waited) main.postDelayed(nameless, 2_500) }
         }
     }
 
-    /** Phones mark the speaker button as on in different ways: checked, selected, or "on" in its label. */
-    private fun speakerAlreadyOn(n: AccessibilityNodeInfo): Boolean {
-        val state = if (Build.VERSION.SDK_INT >= 30) (n.stateDescription ?: "").toString() else ""
-        val label = ((n.contentDescription ?: "").toString() + " " + (n.text ?: "").toString() + " " + state).lowercase()
-            .replace("turn on", "").replace("switch on", "").replace("speaker", "")
-        return (n.isCheckable && n.isChecked) || n.isSelected || Regex("\\bon\\b").containsMatchIn(label)
+    /** The phone has had long enough to say which number was rung. */
+    private val nameless = Runnable { if (awaitingNumber) speakerIfWanted(waited = true) }
+
+    /** Starts turning the speaker on: presses the button, checks the speaker came on, and tries again if it didn't. */
+    private fun pressSpeaker() {
+        press.begin(System.currentTimeMillis()); broughtUp = false
+        @Suppress("DEPRECATION")
+        if (Build.VERSION.SDK_INT < 31) runCatching { getSystemService(AudioManager::class.java)?.isSpeakerphoneOn = true }
+        main.removeCallbacks(looker)
+        main.postDelayed(looker, 600)
     }
+
+    private val looker = object : Runnable {
+        override fun run() {
+            if (!press.active) return
+            lookAtSpeaker()
+            if (press.active) main.postDelayed(this, if (press.age(System.currentTimeMillis()) < 10_000) 700 else 2_000)
+        }
+    }
+
+    private fun lookAtSpeaker() {
+        val now = System.currentTimeMillis()
+        lookedAt = now
+        val node = speakerButton()
+        val output = Sound.output(this)
+        val button = node?.let { SpeakerButton.state(words(it), it.isCheckable, it.isChecked, it.isSelected) }
+        when (press.step(now, output, button)) {
+            SpeakerPress.Step.PRESS -> if (click(node)) press.pressed(now)
+            // The button says on but the phone says the sound is at the ear: one of them is wrong, so claim nothing.
+            SpeakerPress.Step.DONE -> if (press.cameOn && output != Output.SPEAKER) CallCapture.live?.cantTell = true
+            SpeakerPress.Step.WAIT ->
+                // Answered from a pop-up or another app, so there is no button to press yet: ask Android to show the call screen, once.
+                if (node == null && output != Output.SPEAKER && !broughtUp && press.age(now) > 1_200) {
+                    broughtUp = true
+                    runCatching { getSystemService(TelecomManager::class.java)?.showInCallScreen(false) }
+                }
+        }
+    }
+
+    private fun click(node: AccessibilityNodeInfo?): Boolean {
+        var target = node
+        while (target != null && !target.isClickable) target = target.parent
+        return target?.performAction(AccessibilityNodeInfo.ACTION_CLICK) == true
+    }
+
+    /** The speaker button on the phone's own call screen, if it is showing. No other app's screen is looked at. */
+    private fun speakerButton(): AccessibilityNodeInfo? {
+        val phoneApp = runCatching { getSystemService(TelecomManager::class.java)?.defaultDialerPackage }.getOrNull().orEmpty().lowercase()
+        val roots = runCatching { windows.mapNotNull { it.root } }.getOrDefault(emptyList()) + listOfNotNull(runCatching { rootInActiveWindow }.getOrNull())
+        for (root in roots) {
+            val pkg = root.packageName?.toString().orEmpty().lowercase()
+            if (!(pkg == phoneApp || pkg.contains("incallui") || pkg.contains("dialer") || pkg.contains("telecom") || pkg.contains("phone") || pkg.contains("contacts"))) continue
+            findSpeaker(root)?.let { return it }
+        }
+        return null
+    }
+
+    private fun words(n: AccessibilityNodeInfo): String =
+        listOf(n.contentDescription, n.text, if (Build.VERSION.SDK_INT >= 30) n.stateDescription else null).joinToString(" ") { (it ?: "").toString() }
 
     private fun findSpeaker(n: AccessibilityNodeInfo, depth: Int = 0): AccessibilityNodeInfo? {
         if (depth > 30) return null
-        val label = ((n.contentDescription ?: "").toString() + " " + (n.text ?: "").toString()).lowercase()
-        val id = n.viewIdResourceName.orEmpty().lowercase()
-        if (label.contains("speaker") || id.endsWith("speaker") || id.contains("speaker_button") || id.contains("audio_speaker")) return n
+        if (SpeakerButton.matches("${n.contentDescription ?: ""} ${n.text ?: ""}", n.viewIdResourceName.orEmpty())) return n
         for (i in 0 until n.childCount) {
             val c = n.getChild(i) ?: continue
             findSpeaker(c, depth + 1)?.let { return it }

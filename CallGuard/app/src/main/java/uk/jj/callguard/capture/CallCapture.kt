@@ -3,6 +3,7 @@
 // Forks must keep the torusapps.com credit. See NOTICE.
 package uk.jj.callguard.capture
 
+import uk.jj.callguard.Shown
 import uk.jj.callguard.Str
 import android.app.Notification
 import android.app.NotificationChannel
@@ -16,6 +17,8 @@ import android.media.MediaRecorder
 import android.os.Build
 import android.os.IBinder
 import uk.jj.callguard.R
+import uk.jj.callguard.logic.Heard
+import uk.jj.callguard.logic.SpeakerTally
 import java.io.File
 
 /**
@@ -25,10 +28,19 @@ import java.io.File
  */
 object CallCapture {
 
-    data class Live(val file: File, val started: Long, val capture: String, val recorder: MediaRecorder) {
+    data class Live(val file: File, val started: Long, val label: String, val recorder: MediaRecorder) {
         /** Loudest level seen while recording (0 means the phone gave CallGuard silence). */
         @Volatile var peak = 0
         val silent: Boolean get() = peak == 0
+        /** Where the caller's voice was coming out, looked at all through the call. */
+        val tally = SpeakerTally()
+        /** CallGuard meant this call to be on the speaker. */
+        @Volatile var wanted = false
+        /** This phone's answers about the speaker don't add up, so nothing is said about it. */
+        @Volatile var cantTell = false
+        val heard: Heard get() = if (cantTell) Heard.UNKNOWN else tally.result()
+        /** How the call was captured, from what really happened, such as "Phone voice, speaker on". */
+        val capture: String get() = Shown.captured(label, heard) + if (silent) Shown.SILENT else ""
     }
 
     private val ticker = android.os.Handler(android.os.Looper.getMainLooper())
@@ -36,9 +48,12 @@ object CallCapture {
         override fun run() {
             val l = live ?: return
             runCatching { l.peak = maxOf(l.peak, l.recorder.maxAmplitude) }
+            app?.let { l.tally.add(System.currentTimeMillis() - l.started, Sound.output(it)) }
             ticker.postDelayed(this, 1_500)
         }
     }
+
+    private var app: Context? = null
 
     @Volatile var live: Live? = null
         private set
@@ -49,8 +64,9 @@ object CallCapture {
 
     /** Starts recording. Tries the sources that pick up both voices best first. Returns false if the microphone couldn't be opened. */
     @Synchronized
-    fun start(context: Context, speaker: Boolean): Boolean {
+    fun start(context: Context): Boolean {
         if (live != null) return true
+        app = context.applicationContext
         val dir = File(context.filesDir, "capture").apply { mkdirs() }
         val f = File(dir, "call-${System.currentTimeMillis()}.m4a")
         val sources = listOf(MediaRecorder.AudioSource.VOICE_RECOGNITION to "voice", MediaRecorder.AudioSource.MIC to "microphone")
@@ -68,7 +84,7 @@ object CallCapture {
                 r.start()
             }.isSuccess
             if (ok) {
-                live = Live(f, System.currentTimeMillis(), "Phone $label" + if (speaker) ", speaker on" else "", r)
+                live = Live(f, System.currentTimeMillis(), "Phone $label", r)
                 ticker.removeCallbacks(sample); ticker.postDelayed(sample, 1_000)
                 return true
             }
@@ -141,9 +157,8 @@ class RecordService : Service() {
                 // From the "Keep this call" button in the manual-mode notice.
                 CallCapture.askedToKeep = true
                 goForeground()
-                val speaker = Keeper.settings(this).autoSpeaker
-                if (!CallCapture.recording) CallCapture.start(this, speaker)
-                if (speaker) GuardService.instance?.pressSpeaker()
+                if (!CallCapture.recording) CallCapture.start(this)
+                GuardService.instance?.speakerIfWanted()
             }
             ACTION_START -> goForeground()
             ACTION_STOP -> { stopForeground(STOP_FOREGROUND_REMOVE); stopSelf() }

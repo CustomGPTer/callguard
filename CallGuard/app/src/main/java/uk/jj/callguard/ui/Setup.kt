@@ -64,7 +64,7 @@ import uk.jj.callguard.data.Store
 import uk.jj.callguard.data.TextSize
 import uk.jj.callguard.logic.Pin
 
-private enum class Step { WELCOME, TEXT, PIN, ALLOW, RECORDER, RULE, EARLIER, DONE }
+private enum class Step { WELCOME, TEXT, PIN, ALLOW, RECORDER, VOICES, RULE, EARLIER, DONE }
 
 /** First-run setup: a few big, plain steps. Each one can be changed later in Settings. */
 @Composable
@@ -102,6 +102,12 @@ fun Setup(store: Store, platform: Platform, health: Health, refresh: () -> Unit,
                     Step.RECORDER -> {
                         StepTitle(Str.t(R.string.how_calls_are_recorded), Str.t(R.string.callguard_records_the_call_itself_and))
                         RecorderCards(s, store, health, platform)
+                    }
+                    Step.VOICES -> {
+                        StepTitle(Str.t(R.string.g1_title), Str.t(R.string.g1_intro))
+                        BothVoices()
+                        Gap(12.dp)
+                        HeadsetNote()
                     }
                     Step.RULE -> {
                         StepTitle(Str.t(R.string.which_calls_to_keep), Str.t(R.string.you_can_change_this_any_time))

@@ -102,6 +102,7 @@ fun DetailScreen(store: Store, platform: Platform, nav: Nav, id: Long) {
             Gap(18.dp)
             Player(c, platform, seek) { if (!c.heard) store.updateCall(c.id) { it.copy(heard = true) } }
             WarningCard(c, s)
+            Shown.sideNote(c.capture)?.let { OneSideCard(it) { nav.go(Route.GuidePart(0)) } }
 
             SectionLabel(Str.t(R.string.mark_this_call))
             BigToggle(Icons.Outlined.Report, Str.t(R.string.this_was_a_scam), Str.t(R.string.marks_it_in_red_and_keeps), c.scam, p.danger) { on ->

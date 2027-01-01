@@ -130,6 +130,8 @@ sealed interface Route {
     data object Words : Route
     data object Backup : Route
     data object Language : Route
+    data object Guide : Route
+    data class GuidePart(val part: Int) : Route
 }
 
 class Nav {
@@ -138,6 +140,8 @@ class Nav {
     val top: Route get() = stack.last()
     fun go(r: Route) { stack.add(r) }
     fun back(): Boolean { if (stack.size > 1) { stack.removeAt(stack.lastIndex); return true }; if (tab != 0) { tab = 0; return true }; return false }
+    /** Turns the page: the one showing is replaced, so Back doesn't walk through every page again. */
+    fun swap(r: Route) { stack[stack.lastIndex] = r }
     fun home() { while (stack.size > 1) stack.removeAt(stack.lastIndex) }
 }
 
@@ -193,6 +197,8 @@ private fun Main(store: Store, platform: Platform, nav: Nav, health: Health, ref
                 Route.Words -> WordsScreen(store, nav)
                 Route.Backup -> BackupScreen(store, platform, nav)
                 Route.Language -> LanguageScreen(platform, nav)
+                Route.Guide -> GuideScreen(store, nav)
+                is Route.GuidePart -> GuidePartScreen(store, platform, nav, route.part)
             }
         }
     }

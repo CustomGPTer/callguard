@@ -13,12 +13,14 @@ import android.text.StaticLayout
 import android.text.TextPaint
 import android.text.style.BackgroundColorSpan
 import android.text.style.StyleSpan
+import uk.jj.callguard.Shown
 import uk.jj.callguard.Str
 import uk.jj.callguard.data.CallRecord
 import uk.jj.callguard.data.Settings
 import uk.jj.callguard.data.Vault
 import uk.jj.callguard.logic.Flags
 import uk.jj.callguard.logic.Format
+import uk.jj.callguard.logic.Heard
 import uk.jj.callguard.logic.Help
 import java.io.ByteArrayOutputStream
 import java.io.File
@@ -68,6 +70,12 @@ object Report {
 
         w.heading("The recording")
         w.fact("Recorded by", c.source.label + if (c.capture.isNotBlank() && c.capture != c.source.label) " (${c.capture})" else "")
+        when (Shown.heard(c.capture)) {
+            Heard.OFF -> w.small("The phone's speaker was off during this call, so the recording may hold only the voice of the person using this phone.")
+            Heard.HEADSET -> w.small("This call went through earphones, a headset or Bluetooth, so the recording may hold only the voice of the person using this phone.")
+            Heard.PART -> w.small("The phone's speaker was off for part of this call, so some of what the other person said may be missing.")
+            else -> {}
+        }
         if (c.original.isNotBlank()) w.fact("Original file name", c.original)
         w.fact("Kept by CallGuard", Format.exact(c.addedAt))
         w.fact("Size", Format.size(c.size))
