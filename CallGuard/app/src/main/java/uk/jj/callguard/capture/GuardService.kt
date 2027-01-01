@@ -226,7 +226,7 @@ class GuardService : AccessibilityService() {
         val output = Sound.output(this)
         val button = node?.let { SpeakerButton.state(words(it), it.isCheckable, it.isChecked, it.isSelected) }
         when (press.step(now, output, button)) {
-            SpeakerPress.Step.PRESS -> if (click(node)) press.pressed(now)
+            SpeakerPress.Step.PRESS -> { click(node); press.pressed(System.currentTimeMillis()) }
             // The button says on but the phone says the sound is at the ear: one of them is wrong, so claim nothing.
             SpeakerPress.Step.DONE -> if (press.cameOn && output != Output.SPEAKER) CallCapture.live?.cantTell = true
             SpeakerPress.Step.WAIT ->

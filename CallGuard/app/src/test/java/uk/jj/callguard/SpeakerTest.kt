@@ -60,6 +60,21 @@ class SpeakerTest {
         assertEquals(2, ph.presses); assertTrue(ph.p.cameOn)
     }
 
+    /** Each press takes [delay] to work, then flips the speaker whichever way it is by then. Presses in [lost] do nothing. */
+    private fun slow(lost: Set<Int> = emptySet(), delay: (Int) -> Long): Phone {
+        val due = sortedSetOf<Long>()
+        val ph = Phone { n -> if (n !in lost) due += now + delay(n) }
+        return ph.run(60_000) { while (due.isNotEmpty() && due.first() <= now) { due.pollFirst(); output = if (output == Output.SPEAKER) Output.EARPIECE else Output.SPEAKER } }
+    }
+
+    @Test fun endsOnEvenOnASlowPhone() {
+        val delays = (200L..3_600L step 200).toList()
+        for (a in delays) for (b in delays) assertEquals("presses taking $a and $b ms", Output.SPEAKER, slow { if (it % 2 == 1) a else b }.output)
+        // Presses the phone ignores are made up for.
+        for (lost in listOf(setOf(1), setOf(1, 2), setOf(1, 2, 3), setOf(2), setOf(1, 3), setOf(1, 2, 3, 4)))
+            for (d in delays) assertEquals("ignoring $lost, then $d ms", Output.SPEAKER, slow(lost) { d }.output)
+    }
+
     @Test fun waitsForTheCallScreen() {
         val ph = Phone(button = null) { output = Output.SPEAKER }
         ph.run(20_000) { if (it > 12_000) button = ButtonState.OFF }
@@ -81,8 +96,8 @@ class SpeakerTest {
     }
 
     @Test fun givesUp() {
-        // Never more than three presses, and nothing at all after a minute.
-        assertEquals(3, Phone { }.run(70_000).presses)
+        // Never more than five presses, and nothing at all after a minute.
+        assertEquals(5, Phone { }.run(70_000).presses)
         val late = Phone(button = null) { output = Output.SPEAKER }
         late.run(90_000) { if (it > 62_000) button = ButtonState.OFF }
         assertEquals(0, late.presses); assertFalse(late.p.cameOn)

@@ -41,7 +41,7 @@ object SpeakerButton {
 
 /**
  * Decides when to press the speaker button. It presses once, looks at whether the speaker really came on, and tries
- * again if it didn't. Once the speaker has been on, it is left alone: if it goes off after that, the person did it.
+ * again if it didn't, waiting longer each time. Once the speaker has been on, it is left alone: if it goes off after that, the person did it.
  */
 class SpeakerPress {
     enum class Step { WAIT, PRESS, DONE }
@@ -59,7 +59,7 @@ class SpeakerPress {
     fun begin(now: Long) { active = true; cameOn = false; startedAt = now; pressedAt = 0; presses = 0; onSince = 0 }
     fun stop() { active = false }
     fun age(now: Long) = now - startedAt
-    /** Call when a press went through. */
+    /** Call after every press, even one the phone didn't confirm: a busy phone can still act on it late. */
     fun pressed(now: Long) { presses++; pressedAt = now }
 
     /** [button] is null when the call screen, or its speaker button, isn't showing. */
@@ -68,13 +68,15 @@ class SpeakerPress {
         if (output == Output.SPEAKER || button == ButtonState.ON) {
             // On, and still on a moment later, so the phone hasn't put it back.
             if (onSince == 0L) onSince = now
-            if (now - onSince < SETTLE) return Step.WAIT
+            // After more than one press, a late one could still switch it off again, so watch for longer.
+            if (now - onSince < if (presses < 2) SETTLE else SETTLE_LONG) return Step.WAIT
             cameOn = true; active = false
             return Step.DONE
         }
         onSince = 0
         if (now - startedAt > GIVE_UP) { active = false; return Step.DONE }
-        if (presses > 0 && now - pressedAt < SETTLE) return Step.WAIT
+        // A slow phone can take seconds to act on a press. Pressing again too soon would switch it back off.
+        if (presses > 0 && now - pressedAt < PAUSES[(presses - 1).coerceAtMost(PAUSES.lastIndex)]) return Step.WAIT
         if (button == null) return Step.WAIT
         if (presses == 0) return Step.PRESS
         // Pressed, and the sound is still on earphones or Bluetooth: the person chose that, so don't fight it.
@@ -87,7 +89,10 @@ class SpeakerPress {
         const val SETTLE = 1_500L
         /** A speaker coming on by itself much later would startle someone with the phone at their ear. */
         const val GIVE_UP = 60_000L
-        const val MOST = 3
+        const val MOST = 5
+        const val SETTLE_LONG = 4_000L
+        /** How long to wait after the first press, the second and so on before pressing again. */
+        private val PAUSES = longArrayOf(2_500, 4_000, 6_000, 8_000)
     }
 }
 
