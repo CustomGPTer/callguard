@@ -22,8 +22,8 @@ android {
         applicationId = "uk.jj.callguard"
         minSdk = 29
         targetSdk = 35
-        versionCode = 9
-        versionName = "1.0.6"
+        versionCode = 10
+        versionName = "1.0.7"
         ndk { abiFilters += setOf("arm64-v8a") }
         externalNativeBuild { cmake { arguments += listOf("-DGGML_NATIVE=OFF", "-DGGML_OPENMP=OFF", "-DWHISPER_BUILD_TESTS=OFF", "-DGGML_BUILD_TESTS=OFF", "-DGGML_BUILD_EXAMPLES=OFF") } }
     }
